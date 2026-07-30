@@ -280,13 +280,13 @@ MWAAA SAYANGGG ❤️
         await typeTextToElement(p, `
 LAH LU NGAPAIN JIR 😭
 
-Lu kan creator-nya.
+lukira gw ga bisa lihat kamera lu??
 
-Udah nyobain program ini berkali-kali, masih masuk lagi.
+LAWAK LAWAK
 
-Mending balik ngoding.
+mana sok nyamar jadi creator pula mending lu pergi njing
 
-Sistem menolak memberi akses kepada pembuatnya sendiri.
+CUIH
 
 Shutting down...
 `, 25);
