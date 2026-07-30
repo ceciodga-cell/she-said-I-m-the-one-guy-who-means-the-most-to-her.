@@ -641,3 +641,38 @@ input[type="text"]:focus {
         height: 300px;
     }
 }
+
+.emoji-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: -1; /* Tetap di belakang UI */
+  pointer-events: none; /* Biar ngga ganggu kalau diklik */
+}
+
+.floating-emoji {
+  position: absolute;
+  bottom: -50px;
+  opacity: 0.8;
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-110vh) scale(1.5) rotate(20deg);
+    opacity: 0;
+  }
+}

@@ -1,5 +1,5 @@
 // ==================================================
-// CONFIGURATION & DATA SETS (PRESERVED EXACTLY)
+// CONFIGURATION & DATA SETS
 // ==================================================
 
 const NAMA_PACAR = new Set([
@@ -36,7 +36,7 @@ const NAMA_CREATOR = new Set([
 // ==================================================
 
 let currentUser = "pengguna misterius";
-let currentMode = "tamu"; // "pacar", "creator", "kaciu", "tamu"
+let currentMode = "default"; 
 let snakeHighScore = [0];
 
 // ==================================================
@@ -57,6 +57,8 @@ function sleep(ms) {
 }
 
 function setScene(sceneId) {
+    stopMood(); // Bersihkan emoji tiap pindah scene
+
     document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(sceneId);
     if (target) {
@@ -64,23 +66,62 @@ function setScene(sceneId) {
     }
 }
 
-// Dynamically generate background hearts for Pacar mode
-function setupFloatingHearts() {
+// ==================================================
+// DYNAMIC BACKGROUND ENGINE (VERSI AMAN & ESTETIK)
+// ==================================================
+
+function setupBackgroundDecorations(mode) {
     const container = document.getElementById('bgHearts');
+    if (!container) return;
+
+    // Paksa wadah ini untuk selalu tampil di semua mode
+    // (Bypass kalau misal CSS lu nge-hide ini di luar mode pacar)
+    container.style.display = 'block';
+    container.style.opacity = '1';
+    container.style.visibility = 'visible';
     container.innerHTML = '';
-    const heartSymbols = ['❤️', '💖', '💕', '🌸', '✨'];
-    for (let i = 0; i < 20; i++) {
-        const heart = document.createElement('div');
-        heart.className = 'floating-heart';
-        heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
-        heart.style.left = `${Math.random() * 100}%`;
-        heart.style.animationDelay = `${Math.random() * 8}s`;
-        heart.style.animationDuration = `${8 + Math.random() * 6}s`;
-        container.appendChild(heart);
+
+    let symbols = [];
+    let count = 20;
+
+    if (mode === 'pacar' || mode === 'kaciu') {
+        symbols = ['❤️', '💖', '💕', '🌸', '✨'];
+        count = 20;
+    } else if (mode === 'tamu') {
+        symbols = ['⚠️', '🚫', '❓', '❗', '🛑', '❌'];
+        count = 15;
+    } else if (mode === 'creator') {
+        symbols = ['{ }', '</>', '0', '1', '💻', '⚡'];
+        count = 25;
+    } else { 
+        // Mode Default (Biru Awal)
+        symbols = ['0', '1', '•', '▪', '▫'];
+        count = 35;
+    }
+
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        // KITA BALIK PAKAI CLASS BAWAAN LU BIAR ANIMASINYA TETEP SMOOTH!
+        el.className = 'floating-heart'; 
+        
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${Math.random() * 100}%`;
+        
+        // Animasi delay dibikin negatif biar langsung penuh di layar pas web dibuka
+        el.style.animationDelay = `${Math.random() * -20}s`; 
+        el.style.animationDuration = `${8 + Math.random() * 6}s`;
+
+        // Kalau BUKAN mode pacar, kita kecilin opacitynya manual biar ga norak
+        // TAPI kalau mode pacar, KITA BIARIN KOSONG biar murni ngikutin CSS estetik lu
+        if (mode !== 'pacar' && mode !== 'kaciu') {
+            el.style.opacity = '0.15'; // Redup estetik buat hacker/sistem
+            el.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+        }
+
+        container.appendChild(el);
     }
 }
 
-// Update Theme and Atmosphere smoothly based on mode & text atmosphere
 function updateTheme(mode) {
     const body = document.body;
     const badge = document.getElementById('modeBadge');
@@ -92,16 +133,22 @@ function updateTheme(mode) {
         body.classList.add('theme-pacar');
         badge.textContent = 'MODE PACAR ❤️';
         title.textContent = 'SYSTEM // PACAR VERIFIED';
-        setupFloatingHearts();
     } else if (mode === 'creator') {
         body.classList.add('theme-creator');
         badge.textContent = 'CREATOR DETECTED';
         title.textContent = 'SYSTEM // ACCESS DENIED';
-    } else {
+    } else if (mode === 'tamu') {
         body.classList.add('theme-tamu');
         badge.textContent = 'MODE TAMU ⚠️';
         title.textContent = 'SYSTEM // THREAT LEVEL HIGH';
+    } else {
+        body.classList.add('theme-default');
+        badge.textContent = 'SYS_BLUE';
+        title.textContent = 'SYSTEM // MODE: INITIALIZING';
     }
+
+    // Panggil partikel/dekorasi
+    setupBackgroundDecorations(mode);
 }
 
 function determineMode(nama) {
@@ -112,7 +159,6 @@ function determineMode(nama) {
     return "tamu";
 }
 
-// Typing Effect Helper
 async function typeTextToElement(element, text, speed = 20) {
     element.innerHTML = "";
     const lines = text.split('\n');
@@ -132,6 +178,9 @@ async function typeTextToElement(element, text, speed = 20) {
 // ==================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Layar pertama kali dibuka langsung keluarin dekorasi biner
+    updateTheme('default');
+
     const btnSubmitName = document.getElementById('btnSubmitName');
     const usernameInput = document.getElementById('usernameInput');
 
@@ -146,15 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
         currentUser = nameVal;
         currentMode = determineMode(currentUser);
 
-        // Transition UI theme dynamically according to mode
         updateTheme(currentMode);
         
-        // Go to Intro Mode Scene
         setScene('sceneIntroMode');
         await runIntroSequence(currentMode, currentUser);
     });
 
-    // Menu button listeners
     document.querySelectorAll('.menu-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const choice = btn.getAttribute('data-choice');
@@ -162,29 +208,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Back to menu buttons
     document.getElementById('btnNextFromIntro').addEventListener('click', () => setScene('sceneMenuUtama'));
     document.getElementById('btnPTNBack').addEventListener('click', () => setScene('sceneMenuUtama'));
     document.getElementById('btnMiniGameBack').addEventListener('click', () => setScene('sceneMenuUtama'));
     document.getElementById('btnProgBack').addEventListener('click', () => setScene('sceneMenuUtama'));
 
-    // Restart System
     document.getElementById('btnRestartApp').addEventListener('click', () => {
-        document.body.className = 'theme-default';
-        document.getElementById('modeBadge').textContent = 'SYS_BLUE';
-        document.getElementById('terminalTitle').textContent = 'SYSTEM // MODE: INITIALIZING';
         document.getElementById('usernameInput').value = '';
+        updateTheme('default'); 
         setScene('sceneIntroUmum');
     });
 
-    // PTN Game setup
     document.getElementById('btnStartPTN').addEventListener('click', runPTNAnalysis);
     document.getElementById('kampusInput').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') runPTNAnalysis();
     });
 });
 
-// Run sequence matching python code for each mode
 async function runIntroSequence(mode, name) {
     const display = document.getElementById('modeContentDisplay');
     const nextBtn = document.getElementById('btnNextFromIntro');
@@ -383,7 +423,6 @@ async function runPTNAnalysis() {
     logs.textContent = "⚡ Menganalisis peluang...";
     await sleep(1500);
 
-    // Calculate Data based on mode
     let belajar, akademik, analitis, mental, peluang;
     if (currentMode === 'pacar') {
         belajar = getRandomInt(90, 100);
@@ -399,7 +438,6 @@ async function runPTNAnalysis() {
         peluang = getRandomInt(0, 100);
     }
 
-    // Populate Results
     document.getElementById('resNama').textContent = capitalize(currentUser);
     document.getElementById('resAkademik').textContent = `${akademik}%`;
     document.getElementById('resAnalitis').textContent = `${analitis}%`;
@@ -408,18 +446,22 @@ async function runPTNAnalysis() {
     document.getElementById('resKampus').textContent = capitalize(kampus);
     document.getElementById('resPeluang').textContent = `${peluang}%`;
 
-    // Comment string logic exactly as in Python
     let komentar = "";
     if (currentMode === 'pacar') {
+        setMood('memuji');
         komentar = `Berdasarkan data yang berhasil dikumpulkan dan dianalisis...\n\nKamu memiliki peluang sebesar ${peluang}% untuk masuk ke:\n\n${capitalize(kampus)} ❤️\n\nTetap semangat belajar yaa sayang.\n\nAku percaya kamu bisa.\n\nJangan lupa istirahat juga.`;
     } else {
         if (peluang < 30) {
+            setMood('ngejek'); 
             komentar = `HASIL ANALISIS: KRITIS.\n\nPeluang masuk ke ${capitalize(kampus)} saat ini cuma ${peluang}%.\n\nBHAHAHAAH DONGOK gini😹😹😹 \n\nmau belajar juga susah ngejarnya AWOWKWAOKOSWOKWAO.`;
         } else if (peluang < 50) {
+            setMood('ngejek'); 
             komentar = `Peluang masuk ke ${capitalize(kampus)}:\n\n${peluang}%\n\nMasih ada harapan.\n\nHARAPAN DIPULANGIN PAKSA!!! AWKOWAKAKOKWKAWKO`;
         } else if (peluang < 80) {
+            setMood('memuji'); 
             komentar = `Peluang masuk ke ${capitalize(kampus)}:\n\n${peluang}%\n\nWell Well Well \n\naga dongo tapi oke👍`;
         } else {
+            setMood('memuji'); 
             komentar = `Peluang masuk ke ${capitalize(kampus)}:\n\n${peluang}%\n\nAn iq to high`;
         }
     }
@@ -451,11 +493,9 @@ function initSnakeGame() {
 
     resetSnakeGame();
 
-    // Attach keyboard listener
     document.removeEventListener('keydown', handleSnakeKeydown);
     document.addEventListener('keydown', handleSnakeKeydown);
 
-    // Touch controls
     document.getElementById('ctrlUp').onclick = () => { if (snakeDirection !== "down") snakeDirection = "up"; };
     document.getElementById('ctrlDown').onclick = () => { if (snakeDirection !== "up") snakeDirection = "down"; };
     document.getElementById('ctrlLeft').onclick = () => { if (snakeDirection !== "right") snakeDirection = "left"; };
@@ -513,7 +553,6 @@ function placeSnakeFood() {
 function gameLoopSnake() {
     if (isSnakeGameOver) return;
 
-    // Move body
     for (let i = snakeSegments.length - 1; i > 0; i--) {
         snakeSegments[i].x = snakeSegments[i - 1].x;
         snakeSegments[i].y = snakeSegments[i - 1].y;
@@ -523,19 +562,16 @@ function gameLoopSnake() {
         snakeSegments[0].y = snakeHead.y;
     }
 
-    // Move Head
     if (snakeDirection === "up") snakeHead.y -= snakeGridSize;
     if (snakeDirection === "down") snakeHead.y += snakeGridSize;
     if (snakeDirection === "left") snakeHead.x -= snakeGridSize;
     if (snakeDirection === "right") snakeHead.x += snakeGridSize;
 
-    // Check Wall Collision
     if (snakeHead.x < 0 || snakeHead.x >= snakeCanvas.width || snakeHead.y < 0 || snakeHead.y >= snakeCanvas.height) {
         triggerSnakeGameOver();
         return;
     }
 
-    // Check Body Collision
     for (let seg of snakeSegments) {
         if (snakeHead.x === seg.x && snakeHead.y === seg.y) {
             triggerSnakeGameOver();
@@ -543,7 +579,6 @@ function gameLoopSnake() {
         }
     }
 
-    // Check Food Collision
     if (snakeHead.x === snakeFood.x && snakeHead.y === snakeFood.y) {
         snakeSegments.push({ x: -20, y: -20 });
         snakeScore += 10;
@@ -559,21 +594,17 @@ function gameLoopSnake() {
 }
 
 function drawSnakeGame() {
-    // Clear Canvas
     snakeCtx.fillStyle = "#000000";
     snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
 
-    // Draw Head
     snakeCtx.fillStyle = (currentMode === 'pacar') ? "#ec4899" : "#10b981";
     snakeCtx.fillRect(snakeHead.x, snakeHead.y, snakeGridSize - 2, snakeGridSize - 2);
 
-    // Draw Segments
     snakeCtx.fillStyle = (currentMode === 'pacar') ? "#f472b6" : "#34d399";
     for (let seg of snakeSegments) {
         snakeCtx.fillRect(seg.x, seg.y, snakeGridSize - 2, snakeGridSize - 2);
     }
 
-    // Draw Food (🌯 for pacar, 🍎 for other)
     snakeCtx.font = "16px sans-serif";
     snakeCtx.textAlign = "center";
     snakeCtx.textBaseline = "middle";
@@ -610,4 +641,52 @@ function showProgress() {
 function triggerShutdown(message) {
     setScene('sceneShutdown');
     document.getElementById('shutdownMsg').textContent = message;
+}
+
+// ==================================================
+// EMOJI BACKGROUND SYSTEM 
+// ==================================================
+
+const moods = {
+    ngejek: ['😂', '🤣', '🤪', '🤭', '🤡', '☝️🤓', '😹'],
+    ngusir: ['😡', '🤬', '🚪', '🛑', '🚫', '🔪', '💢'],
+    memuji: ['👏', '🎉', '✨', '🥳', '👑', '💯', '🎆', '🤩'],
+    netral: []
+};
+
+let emojiInterval;
+
+function stopMood() {
+    clearInterval(emojiInterval); 
+    const container = document.getElementById('emoji-background');
+    if (container) {
+        container.innerHTML = ''; 
+    }
+}
+
+function setMood(moodName) {
+    stopMood();
+    const container = document.getElementById('emoji-background');
+    if (!container) return; 
+
+    const activeEmojis = moods[moodName];
+    if (!activeEmojis || activeEmojis.length === 0) return;
+
+    emojiInterval = setInterval(() => {
+        const emojiEl = document.createElement('div');
+        emojiEl.classList.add('floating-emoji');
+        
+        const randomEmoji = activeEmojis[Math.floor(Math.random() * activeEmojis.length)];
+        emojiEl.innerText = randomEmoji;
+        
+        emojiEl.style.left = Math.random() * 100 + 'vw';
+        emojiEl.style.fontSize = (Math.random() * 2 + 1.5) + 'rem'; 
+        emojiEl.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        
+        container.appendChild(emojiEl);
+
+        emojiEl.addEventListener('animationend', () => {
+            emojiEl.remove();
+        });
+    }, 300);
 }
