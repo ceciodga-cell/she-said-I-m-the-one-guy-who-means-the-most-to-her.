@@ -2,252 +2,70 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website System Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aesthetic Web Video Creator</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="theme-default">
-    <!-- Background khusus untuk emoji -->
-    <div id="emoji-background" class="emoji-bg"></div>
-    <!-- Ambient / Background Overlay Elements -->
-    <div class="bg-hearts-container" id="bgHearts"></div>
-    <div class="bg-threat-overlay" id="bgThreat"></div>
-    <div class="bg-grid-pattern"></div>
+<body>
+    <!-- Background Textures & Blobs -->
+    <div class="bg-texture"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
 
-    <!-- Main Container -->
-    <div class="app-container">
-        <!-- Terminal Header -->
-        <header class="terminal-header">
-            <div class="terminal-dots">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
+    <!-- 1. LANDING VIEW -->
+    <section id="landing-view" class="view-container active">
+        <div class="glass-panel text-center">
+            <h1>Studio Mini</h1>
+            <p>Buat video vertikal aesthetic langsung dari browsermu.</p>
+            <button id="btn-start" class="btn-primary">Mulai Sekarang</button>
+            <p id="loading-text" class="hidden">Memuat model AI kamera...</p>
+        </div>
+    </section>
+
+    <!-- 2. CAMERA VIEW -->
+    <section id="camera-view" class="view-container hidden">
+        <!-- Hidden elements for processing -->
+        <video id="raw-video" playsinline autoplay muted class="hidden"></video>
+        <!-- The Canvas acts as the actual view -->
+        <canvas id="render-canvas"></canvas>
+
+        <!-- Overlay UI -->
+        <div class="camera-ui">
+            <div class="tutorial-card">
+                <span>✌🏼 Tunjukkan jari 'V' ke kamera untuk efek blur</span>
             </div>
-            <div class="terminal-title" id="terminalTitle">SYSTEM // MODE: INITIALIZING</div>
-            <div class="mode-badge" id="modeBadge">SYS_BLUE</div>
-        </header>
-
-        <!-- Main Content Screen Area -->
-        <main class="terminal-body" id="terminalBody">
             
-            <!-- SCENE 1: INTRO UMUM & NAME INPUT -->
-            <section id="sceneIntroUmum" class="scene active">
-                <div class="console-box">
-                    <pre class="ascii-line">================================================</pre>
-                    <div class="typing-text-container" id="textIntroUmum">
-                        <p>Selamat datang di website pertama yang pernah gw buat.</p>
-                        <p>Sebelum lanjut, perlu diketahui bahwa website ini dibuat oleh seorang manusia yang baru belajar Python dan memiliki terlalu banyak waktu luang.</p>
-                        <p>Jadi jangan berisik kalau nanti:</p>
-                        <ul>
-                            <li>• Ada bug.</li>
-                            <li>• Ada fitur aneh.</li>
-                            <li>• Ada kata-kata kasar dari sistem.</li>
-                        </ul>
-                        <p>Dan satu hal lagi.</p>
-                        <p>Kalau gw jujur...</p>
-                        <p>Website ini sebenarnya dibuat untuk satu orang tertentu.</p>
-                        <p>Kalian yang lain cuma ikut numpang lihat hasilnya aja.</p>
-                        <p>Tapi karena server-nya terlanjur hidup, yaudah sekalian aja.</p>
-                        <p>Silakan lanjut.</p>
-                        <p>Semoga sistem gak menghina kalian secara personal.</p>
-                    </div>
-                    <pre class="ascii-line">================================================</pre>
-                </div>
+            <div id="countdown-display" class="countdown hidden">4</div>
+            
+            <div class="bottom-controls">
+                <div id="recording-timer" class="timer glass-panel hidden">00:00</div>
+                <button id="btn-record" class="btn-record">
+                    <div class="record-inner"></div>
+                </button>
+            </div>
+        </div>
+    </section>
 
-                <div class="input-section" id="nameInputGroup">
-                    <label for="usernameInput" class="input-label">> Enter your name:</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="usernameInput" placeholder="Ketik namamu di sini..." autocomplete="off">
-                        <button id="btnSubmitName" class="btn btn-primary">MASUK &rarr;</button>
-                    </div>
-                </div>
-            </section>
+    <!-- 3. RESULT VIEW -->
+    <section id="result-view" class="view-container hidden">
+        <div class="result-container text-center">
+            <h2>Video Kamu Siap! ✨</h2>
+            <div class="video-wrapper">
+                <video id="result-video" controls playsinline></video>
+            </div>
+            <div class="action-buttons">
+                <button id="btn-download" class="btn-primary">Download Video</button>
+                <button id="btn-retake" class="btn-secondary">Rekam Ulang</button>
+            </div>
+        </div>
+    </section>
 
-            <!-- SCENE 2: INTRO MODE (DYNAMIC PACAR, TAMU, CREATOR, KACIU) -->
-            <section id="sceneIntroMode" class="scene">
-                <div class="console-box" id="modeConsoleBox">
-                    <div id="modeContentDisplay" class="mode-display-content"></div>
-                </div>
-                <div class="action-footer" id="modeActionFooter">
-                    <button id="btnNextFromIntro" class="btn btn-action" style="display:none;">Lanjut ke Menu Utama &rarr;</button>
-                </div>
-            </section>
+    <!-- Audio Element -->
+    <audio id="bg-music" src="foto_blur.mp3" crossorigin="anonymous"></audio>
 
-            <!-- SCENE 3: MENU UTAMA -->
-            <section id="sceneMenuUtama" class="scene">
-                <div class="menu-box">
-                    <div class="menu-header">
-                        <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                        <h2>MENU UTAMA SISTEM</h2>
-                        <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                    </div>
-                    <div class="menu-options">
-                        <button class="menu-btn" data-choice="1">
-                            <span class="opt-num">1.</span> <span class="opt-text">Cek Peluang PTN</span>
-                        </button>
-                        <button class="menu-btn" data-choice="2">
-                            <span class="opt-num">2.</span> <span class="opt-text">Game Ular Retro</span>
-                        </button>
-                        <button class="menu-btn" data-choice="3">
-                            <span class="opt-num">3.</span> <span class="opt-text">Mini Game Rahasia</span>
-                        </button>
-                        <button class="menu-btn" data-choice="4">
-                            <span class="opt-num">4.</span> <span class="opt-text">Lihat Progress</span>
-                        </button>
-                        <button class="menu-btn" data-choice="5">
-                            <span class="opt-num">5.</span> <span class="opt-text">Keluar</span>
-                        </button>
-                    </div>
-                    <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                </div>
-            </section>
-
-            <!-- SCENE 4: GAME PTN -->
-            <section id="sceneGamePTN" class="scene">
-                <div class="ptn-container">
-                    <div class="ptn-header">
-                        <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                        <h2>🎓 PTN PERCENTAGE SYSTEM</h2>
-                        <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                    </div>
-
-                    <div id="ptnStepInput" class="ptn-step">
-                        <div id="ptnWelcomeText" class="ptn-welcome-box"></div>
-                        <div class="input-section">
-                            <label for="kampusInput" class="input-label">> Masukkan kampus impian kamu:</label>
-                            <div class="input-wrapper">
-                                <input type="text" id="kampusInput" placeholder="Contoh: ITB, UI, UGM..." autocomplete="off">
-                                <button id="btnStartPTN" class="btn btn-primary">ANALISIS PELUANG</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="ptnStepLoading" class="ptn-step" style="display:none;">
-                        <div class="loading-box">
-                            <div class="spinner"></div>
-                            <div id="ptnLoadingLogs" class="loading-logs"></div>
-                        </div>
-                    </div>
-
-                    <div id="ptnStepResult" class="ptn-step" style="display:none;">
-                        <div class="result-card">
-                            <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                            <h3>🎓 ANALISIS SELESAI</h3>
-                            <pre class="ascii-line">════════════════════════════════════════════════</pre>
-                            <p class="user-label">Nama Pengguna: <strong id="resNama"></strong></p>
-                            
-                            <div class="eval-grid">
-                                <h4>📊 HASIL EVALUASI</h4>
-                                <div class="eval-item"><span>⚡ Kemampuan Akademik</span><strong id="resAkademik">0%</strong></div>
-                                <div class="eval-item"><span>🧠 Kemampuan Analitis</span><strong id="resAnalitis">0%</strong></div>
-                                <div class="eval-item"><span>📚 Konsistensi Belajar</span><strong id="resBelajar">0%</strong></div>
-                                <div class="eval-item"><span>🔥 Mental Saat Ujian</span><strong id="resMental">0%</strong></div>
-                            </div>
-
-                            <pre class="ascii-line">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</pre>
-                            
-                            <div class="chance-box">
-                                <p>🏫 Kampus Tujuan: <strong id="resKampus"></strong></p>
-                                <p>🎯 Peluang Masuk:</p>
-                                <div class="big-percentage" id="resPeluang">0%</div>
-                            </div>
-
-                            <pre class="ascii-line">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</pre>
-
-                            <div class="comment-box" id="resKomentar"></div>
-                        </div>
-                        <button id="btnPTNBack" class="btn btn-action">Kembali ke Menu Utama &rarr;</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SCENE 5: GAME ULAR RETRO -->
-            <section id="sceneGameUlar" class="scene">
-                <div class="snake-game-container">
-                    <div class="snake-header">
-                        <h2>🐍 GAME ULAR RETRO</h2>
-                        <div class="snake-scores">
-                            <span>Skor: <strong id="snakeScore">0</strong></span> | 
-                            <span>Tertinggi: <strong id="snakeHighScore">0</strong></span>
-                        </div>
-                    </div>
-
-                    <div class="canvas-wrapper">
-                        <canvas id="snakeCanvas" width="400" height="400"></canvas>
-                        <div id="snakeGameOverOverlay" class="snake-overlay" style="display:none;">
-                            <div class="overlay-msg" id="snakeGameOverMsg"></div>
-                            <button id="btnRestartSnake" class="btn btn-primary" style="margin-top:15px;">Main Lagi</button>
-                        </div>
-                    </div>
-
-                    <!-- Touch / On-screen Controls for Mobile -->
-                    <div class="mobile-controls">
-                        <button class="ctrl-btn up" id="ctrlUp">▲</button>
-                        <div class="ctrl-row">
-                            <button class="ctrl-btn left" id="ctrlLeft">◄</button>
-                            <button class="ctrl-btn down" id="ctrlDown">▼</button>
-                            <button class="ctrl-btn right" id="ctrlRight">►</button>
-                        </div>
-                    </div>
-
-                    <div class="snake-footer">
-                        <p>WASD / Arrow Key | Tombol Q untuk kembali</p>
-                        <button id="btnSnakeExit" class="btn btn-secondary">Kembali ke Menu (Q)</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SCENE 6: MINI GAME RAHASIA -->
-            <section id="sceneMiniGame" class="scene">
-                <div class="console-box">
-                    <pre class="ascii-line">🔒 MINI GAME MASIH DIKUNCI</pre>
-                    <br>
-                    <p>Creator belum selesai membuatnya.</p>
-                    <br>
-                    <p>Kemungkinan creator sedang:</p>
-                    <ul class="simple-list">
-                        <li>• Belajar coding.</li>
-                        <li>• Bingung.</li>
-                        <li>• Menatap layar.</li>
-                        <li>• Atau rebahan.</li>
-                    </ul>
-                </div>
-                <button id="btnMiniGameBack" class="btn btn-action">Kembali ke Menu Utama &rarr;</button>
-            </section>
-
-            <!-- SCENE 7: LIHAT PROGRESS -->
-            <section id="sceneProgress" class="scene">
-                <div class="progress-card">
-                    <pre class="ascii-line">════════════════════════════════</pre>
-                    <h3>📊 DATA PENGGUNA</h3>
-                    <pre class="ascii-line">════════════════════════════════</pre>
-                    <div class="prog-details">
-                        <p><span>Nama:</span> <strong id="progNama">-</strong></p>
-                        <p><span>Mode:</span> <strong id="progMode">-</strong></p>
-                        <p><span>High Score Ular:</span> <strong id="progScore">0</strong></p>
-                        <p><span>Mini Game:</span> <strong>0 / 3</strong></p>
-                        <p><span>Hidden Reward:</span> <strong>🔒 TERKUNCI</strong></p>
-                    </div>
-                    <pre class="ascii-line">════════════════════════════════</pre>
-                </div>
-                <button id="btnProgBack" class="btn btn-action">Kembali ke Menu Utama &rarr;</button>
-            </section>
-
-            <!-- SCENE 8: SHUTDOWN / KELUAR -->
-            <section id="sceneShutdown" class="scene">
-                <div class="console-box shutdown-box">
-                    <p class="shutdown-text" id="shutdownMsg"></p>
-                    <div class="power-off-icon">⏻</div>
-                </div>
-                <button id="btnRestartApp" class="btn btn-primary" style="margin-top: 20px;">Hidupkan Kembali Sistem</button>
-            </section>
-
-        </main>
-    </div>
-
-    <script src="script.js"></script>
+    <!-- MediaPipe Vision (ES Modules loaded via JS) -->
+    <script type="module" src="script.js"></script>
 </body>
 </html>
