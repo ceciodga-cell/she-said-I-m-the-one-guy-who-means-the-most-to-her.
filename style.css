@@ -1,249 +1,578 @@
-/* --- VARIABLES & BASE --- */
+/* ================= COLOR PALETTE & RESET ================= */
 :root {
-    --bg-color: #FAFAFA;
-    --text-main: #4A4A4A;
-    --pastel-peach: #FFE5D9;
-    --pastel-pink: #F4D3D8;
-    --pastel-blue: #C9E4DE;
-    --pastel-lavender: #E2ECE9;
-    --white-glass: rgba(255, 255, 255, 0.6);
-    --font-main: 'Poppins', sans-serif;
+    --xmas-bg-top: #fff5f6;
+    --xmas-bg-bottom: #ffe3e8;
+    --xmas-crimson: #9f1239;
+    --xmas-red: #be123c;
+    --xmas-rose: #e11d48;
+    --xmas-gold: #d4af37;
+    --xmas-gold-soft: #f3e5ab;
+    --xmas-white: #fffdf9;
+    --winter-night: #091311;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    font-family: var(--font-main);
-    color: var(--text-main);
-    background-color: var(--bg-color);
-    overflow: hidden; /* Prevent scrolling */
+    overflow: hidden;
+    background: radial-gradient(circle at top, var(--xmas-bg-top), var(--xmas-bg-bottom));
+}
+
+/* ================= GLOBAL SNOWFALL EFFECT ================= */
+#snow-container {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
     height: 100vh;
-    height: 100dvh; /* Mobile browser fix */
-    position: relative;
+    pointer-events: none; /* Agar amplop dan foto tetap bisa diklik */
+    z-index: 40;
+    overflow: hidden;
 }
 
-/* --- BACKGROUND TEXTURES & DECORATIONS --- */
-.bg-texture {
+.snowflake {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    /* Subtle SVG Noise */
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
-    z-index: -2;
-    pointer-events: none;
-}
-
-.blob {
-    position: absolute;
-    filter: blur(50px);
+    top: -15px;
+    background: radial-gradient(circle, #ffffff 40%, rgba(255, 255, 255, 0.2) 100%);
     border-radius: 50%;
-    z-index: -1;
-    opacity: 0.7;
-    pointer-events: none;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    animation: snowfall linear infinite;
 }
 
-.blob-1 {
-    width: 300px; height: 300px;
-    background-color: var(--pastel-pink);
-    top: -100px; left: -100px;
+@keyframes snowfall {
+    0% {
+        transform: translateY(-5vh) translateX(0px);
+    }
+    50% {
+        transform: translateY(50vh) translateX(25px);
+    }
+    100% {
+        transform: translateY(108vh) translateX(-15px);
+    }
 }
 
-.blob-2 {
-    width: 250px; height: 250px;
-    background-color: var(--pastel-blue);
-    bottom: -50px; right: -50px;
-}
-
-/* --- LAYOUT VIEWS --- */
-.view-container {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+/* ================= PHASE 1: CHRISTMAS ENVELOPE ================= */
+#phase1 {
+    height: 100vh;
+    width: 100vw;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    transition: opacity 0.4s ease;
+    position: relative;
     z-index: 10;
+    transition: opacity 1s ease;
 }
 
-.hidden {
-    display: none !important;
+#letter-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 6, 10, 0.72);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    z-index: 15;
 }
 
-/* --- COMPONENTS --- */
-.glass-panel {
-    background: var(--white-glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 24px;
-    padding: 30px;
-    width: 90%;
-    max-width: 400px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+#letter-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
 }
 
-.text-center { text-align: center; }
-h1 { font-size: 28px; margin-bottom: 10px; color: #333; }
-h2 { font-size: 22px; margin-bottom: 20px; color: #333; }
-p { font-size: 14px; margin-bottom: 25px; color: #666; line-height: 1.6; }
+.decor {
+    position: absolute;
+    font-size: 2.5rem;
+    opacity: 0.85;
+    animation: float 3s ease-in-out infinite alternate;
+    filter: drop-shadow(0 6px 12px rgba(159, 18, 57, 0.18));
+}
 
-/* Buttons */
-button {
-    font-family: var(--font-main);
-    border: none;
-    padding: 14px 28px;
-    border-radius: 50px;
-    font-size: 16px;
-    font-weight: 600;
+.decor img {
+    width: 140px;
+    height: auto;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px) rotate(0deg); }
+    100% { transform: translateY(-18px) rotate(8deg); }
+}
+
+/* Ukuran Amplop Responsive */
+.envelope-wrapper {
+    position: relative;
+    width: 360px;
+    height: 240px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-    width: 100%;
-    margin-bottom: 12px;
-}
-
-button:active {
-    transform: scale(0.96);
-}
-
-.btn-primary { background-color: var(--pastel-blue); color: #2C3E3A; }
-.btn-primary:hover { background-color: #B8D8D2; }
-.btn-secondary { background-color: var(--pastel-peach); color: #4A3B36; }
-
-/* --- CAMERA VIEW --- */
-#camera-view {
-    background: #000;
+    transition: transform 0.3s ease;
     z-index: 20;
 }
 
-#render-canvas {
+@media (min-width: 600px) {
+    .envelope-wrapper {
+        width: 450px;
+        height: 300px;
+    }
+}
+
+.envelope-wrapper:hover {
+    transform: scale(1.05);
+}
+
+/* MOTIF BELAKANG AMPLOP (Crimson & Gold Candy-Stripe) */
+.envelope-back {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Keeps 9:16 aspect ratio filling screen */
+    background-color: var(--xmas-crimson);
+    background-image: repeating-linear-gradient(
+        45deg,
+        rgba(212, 175, 55, 0.22) 0,
+        rgba(212, 175, 55, 0.22) 14px,
+        transparent 14px,
+        transparent 28px
+    );
+    border: 2px solid var(--xmas-gold);
+    border-radius: 8px;
+    z-index: 1;
+    box-shadow: 0 14px 30px rgba(136, 19, 55, 0.35);
+    transition: opacity 0.5s ease;
+}
+
+/* SURAT DI DALAM AMPLOP */
+.letter {
     position: absolute;
-    top: 0; left: 0;
+    bottom: 5%;
+    left: 5%;
+    width: 90%;
+    height: 90%;
+    background-color: var(--xmas-white);
+    border: 1.5px solid var(--xmas-gold);
+    border-radius: 6px;
+    z-index: 2;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto;
+    transition: transform 0.8s ease 0.3s, opacity 0.5s ease;
+}
+
+.christmas-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--xmas-crimson);
+    background-color: #ffe4e6;
+    border: 1px solid var(--xmas-gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    transition: font-size 0.8s ease;
+}
+
+.letter h2 {
+    font-size: 1.25rem;
+    color: var(--xmas-red);
+    margin-bottom: 10px;
+    transition: font-size 0.8s ease;
+}
+
+.letter p {
+    font-size: 0.92rem;
+    color: #4a3538;
+    line-height: 1.5;
+    transition: font-size 0.8s ease;
+}
+
+/* MOTIF DEPAN AMPLOP */
+.envelope-front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--xmas-red);
+    background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.14) 0,
+        rgba(255, 255, 255, 0.14) 14px,
+        transparent 14px,
+        transparent 28px
+    );
+    clip-path: polygon(0 100%, 0 0, 50% 52%, 100% 0, 100% 100%);
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 8px;
+    transition: opacity 0.5s ease;
+}
+
+/* MOTIF TUTUP AMPLOP */
+.flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--xmas-rose);
+    background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(212, 175, 55, 0.25) 0,
+        rgba(212, 175, 55, 0.25) 14px,
+        transparent 14px,
+        transparent 28px
+    );
+    clip-path: polygon(0 0, 100% 0, 50% 52%);
+    transform-origin: top;
+    z-index: 4;
+    pointer-events: none;
+    transition: transform 0.5s ease, z-index 0s 0.25s, opacity 0.5s ease;
+}
+
+/* ============ ANIMASI FASE 1 ============ */
+.open .flap {
+    transform: rotateX(180deg);
     z-index: 1;
 }
 
-.camera-ui {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+.open .letter {
+    transform: translateY(-110%);
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 40px 20px;
-    pointer-events: none; /* Let clicks pass to canvas if needed */
 }
 
-.tutorial-card {
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.4);
-    padding: 12px 20px;
+/* Mode Baca Fokus */
+.read-mode .envelope-back,
+.read-mode .envelope-front,
+.read-mode .flap {
+    opacity: 0;
+}
+
+.read-mode .letter {
+    transition: all 1s cubic-bezier(0.25, 1, 0.5, 1) 0s !important;
+    width: 90vw;
+    max-width: 600px;
+    height: 70vh;
+    bottom: 50%;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    z-index: 50;
+    padding: 36px 32px;
+    border: 2px solid var(--xmas-gold);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 25px rgba(212, 175, 55, 0.35);
+}
+
+.read-mode .christmas-badge {
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
+.read-mode .letter h2 {
+    font-size: 1.95rem;
+    margin-bottom: 18px;
+}
+
+.read-mode .letter p {
+    font-size: 1.12rem;
+    line-height: 1.65;
+}
+
+#continue-btn {
+    position: absolute;
+    bottom: 7%;
+    z-index: 60;
+    padding: 12px 36px;
+    background: linear-gradient(135deg, var(--xmas-red), var(--xmas-crimson));
+    color: #fffdf9;
+    border: 1.5px solid var(--xmas-gold);
     border-radius: 30px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 500;
-    color: #fff;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.3);
-    align-self: center;
-    animation: fadeInDown 0.8s ease;
-}
-
-.bottom-controls {
-    align-self: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    pointer-events: auto; /* Re-enable clicks for buttons */
-}
-
-.timer {
-    padding: 6px 16px;
-    font-size: 14px;
+    font-size: 1.05rem;
     font-weight: 600;
-    border-radius: 20px;
-    color: #333;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease, transform 0.25s ease;
+    box-shadow: 0 6px 20px rgba(190, 18, 60, 0.5);
 }
 
-.btn-record {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: transparent;
-    border: 4px solid var(--white-glass);
+#continue-btn:hover {
+    transform: scale(1.05);
+}
+
+#continue-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ================= TRANSITION LYRICS ================= */
+#lyrics-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, #14080c 0%, #050505 100%);
+    color: var(--xmas-gold-soft);
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 0;
-    box-shadow: none;
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
 }
 
-.record-inner {
-    width: 52px;
-    height: 52px;
-    background-color: var(--pastel-pink);
-    border-radius: 50%;
-    transition: all 0.3s ease;
+#lyrics-screen.active {
+    opacity: 1;
 }
 
-.btn-record.recording .record-inner {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px; /* Square shape when recording */
-    background-color: #ff6b6b;
+#lyric-text {
+    font-size: 2.4rem;
+    font-style: italic;
+    text-align: center;
+    opacity: 0;
+    text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: translateY(20px);
+    padding: 0 20px;
 }
 
-.countdown {
+#lyric-text.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ================= PHASE 2: WINTER GALLERY & CRT ================= */
+#phase2 {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 120px;
-    font-weight: 600;
-    color: white;
-    text-shadow: 0 4px 20px rgba(0,0,0,0.4);
-}
-
-/* --- RESULT VIEW --- */
-.result-container {
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     display: flex;
     flex-direction: column;
-    padding: 30px 20px;
-    background: transparent; /* show pastel bg */
-}
-
-.video-wrapper {
-    flex-grow: 1;
-    margin-bottom: 20px;
-    border-radius: 24px;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s ease;
+    background: radial-gradient(circle at center, #13251e 0%, var(--winter-night) 100%);
+    z-index: 1;
     overflow: hidden;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-    position: relative;
-    max-height: 70vh;
 }
 
-#result-video {
-    width: 100%;
+#phase2.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 20;
+}
+
+#stars-container {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    background: var(--xmas-gold-soft);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--xmas-gold);
+    animation: twinkle linear infinite;
+    opacity: 0.75;
+}
+
+@keyframes twinkle {
+    0% { transform: translateY(-10vh) scale(0.8); opacity: 0.9; }
+    50% { opacity: 0.35; }
+    100% { transform: translateY(110vh) translateX(-40px) scale(1.1); opacity: 0; }
+}
+
+#gallery-container {
+    display: flex;
+    flex-direction: column;
     height: 100%;
+    perspective: 800px;
+    z-index: 20;
+}
+
+.row {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+.row:nth-child(1) { transform: translateZ(-60px) rotateX(-10deg) scale(0.9); }
+.row:nth-child(2) { transform: translateZ(30px) scale(1.1); }
+.row:nth-child(3) { transform: translateZ(30px) scale(1.1); }
+.row:nth-child(4) { transform: translateZ(-60px) rotateX(10deg) scale(0.9); }
+
+.marquee {
+    display: flex;
+    width: max-content;
+    animation: scroll 35s linear infinite;
+}
+
+.row:nth-child(even) .marquee {
+    animation-duration: 40s;
+    animation-direction: reverse;
+}
+
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.photo-item {
+    height: 18vh;
+    width: 28vh;
+    margin: 0 10px;
     object-fit: cover;
-    background: #000;
+    border-radius: 6px;
+    border: 2px solid rgba(255, 253, 249, 0.65);
+    cursor: pointer;
+    transition: transform 0.3s ease, filter 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+    filter: grayscale(65%) sepia(15%);
 }
 
-.action-buttons {
-    padding-bottom: 20px;
+.photo-item:hover {
+    transform: scale(1.1);
+    filter: grayscale(0%) brightness(1.08);
+    border-color: var(--xmas-gold);
 }
 
-/* Animations */
-@keyframes fadeInDown {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
+.crt-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    background: radial-gradient(circle, transparent 42%, rgba(5, 12, 9, 0.82) 100%);
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.9);
+}
+
+.crt-overlay::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
+    background-size: 100% 3px;
+}
+
+/* ================= PHASE 3: MODAL POLAROID ================= */
+#modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(8, 14, 12, 0.72);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+#modal.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.polaroid {
+    background: var(--xmas-white);
+    border: 2px solid var(--xmas-gold);
+    padding: 15px 15px 30px 15px;
+    border-radius: 6px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 80vw;
+    max-height: 90vh;
+    transform: scale(0.8);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#modal.active .polaroid {
+    transform: scale(1);
+}
+
+.polaroid-img {
+    max-width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    border-radius: 3px;
+}
+
+.polaroid-text-container {
+    margin-top: 25px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.burn-text {
+    font-family: 'Georgia', serif;
+    font-weight: bold;
+    text-align: center;
+    color: transparent;
+    background-image: linear-gradient(to right, var(--xmas-crimson) 45%, var(--xmas-gold) 50%, #fff 55%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: 0;
+}
+
+.burn-text.reveal {
+    opacity: 1;
+    animation: burnReveal 2s ease-out forwards;
+}
+
+@keyframes burnReveal {
+    0% {
+        background-position: 100% 0;
+        text-shadow: 0 0 0 transparent;
+    }
+    100% {
+        background-position: 0% 0;
+        text-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+    }
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: var(--xmas-gold-soft);
+    font-size: 2rem;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    z-index: 60;
+}
+
+.close-btn:hover {
+    transform: scale(1.2);
 }

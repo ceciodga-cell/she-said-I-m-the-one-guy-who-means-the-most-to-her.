@@ -2,70 +2,84 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Aesthetic Web Video Creator</title>
-    <!-- Google Fonts: Poppins -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas & Happy 1st Anniversary!</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Background Textures & Blobs -->
-    <div class="bg-texture"></div>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
 
-    <!-- 1. LANDING VIEW -->
-    <section id="landing-view" class="view-container active">
-        <div class="glass-panel text-center">
-            <h1>Studio Mini</h1>
-            <p>Buat video vertikal aesthetic langsung dari browsermu.</p>
-            <button id="btn-start" class="btn-primary">Mulai Sekarang</button>
-            <p id="loading-text" class="hidden">Memuat model AI kamera...</p>
+    <!-- AUDIO ELEMENT (Tanpa atribut 'loop' agar event 'ended' terpicu saat lagu utama habis) -->
+    <audio id="bgMusic" src="shape.mp3" preload="auto"></audio>
+
+    <!-- GLOBAL SNOWFALL OVERLAY -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <!-- PHASE 1: CHRISTMAS ENVELOPE -->
+    <div id="phase1">
+        <!-- Overlay gelap transparan saat surat dibaca -->
+        <div id="letter-overlay"></div>
+
+        <!-- Floating Decorations (Tetap memakai aset folder awal_surat) -->
+        <div class="decor" style="top: 12%; left: 8%; width: 100px; height: 100px; animation-delay: 0s;">
+            <img src="awal_surat/teddy.png" alt="Teddy">
         </div>
-    </section>
 
-    <!-- 2. CAMERA VIEW -->
-    <section id="camera-view" class="view-container hidden">
-        <!-- Hidden elements for processing -->
-        <video id="raw-video" playsinline autoplay muted class="hidden"></video>
-        <!-- The Canvas acts as the actual view -->
-        <canvas id="render-canvas"></canvas>
+        <div class="decor" style="top: 16%; right: 8%; width: 160px; height: auto; animation-delay: 1s;">
+            <img src="awal_surat/flower.png" alt="Flower">
+        </div>
 
-        <!-- Overlay UI -->
-        <div class="camera-ui">
-            <div class="tutorial-card">
-                <span>✌🏼 Tunjukkan jari 'V' ke kamera untuk efek blur</span>
+        <div class="decor" style="bottom: 14%; left: 12%; animation-delay: 2s;">
+            <img src="awal_surat/hati.png" alt="Heart">
+        </div>
+
+        <div class="decor" style="bottom: 10%; right: 12%; animation-delay: 0.5s;">
+            <img src="awal_surat/spark.png" alt="Sparkle">
+        </div>
+
+        <!-- Struktur Amplop Natal Romantis -->
+        <div class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="envelope-back"></div>
+            <div class="letter">
+                <span class="christmas-badge">🎄 17 Desember • Christmas Anniversary ✨</span>
+                <h2>Merry Christmas & Happy 1st Anniversary!</h2>
+                <p>
+                    Sayaaaaanggg makasiii udah nemenin aku selama ini, makasi udah selalu ada buat aku even in my lowest. 
+                    Di hari Natal sekolah dan aniv yang spesial ini, aku bersyukur banget punya kamu. 
+                    I love u with ALLLL MY HEARTHH ISEEELLLL, i know it just the beginning of us, 
+                    and i excited to see us in future like how we celebrate 80th Anniversary of us. 
+                    I am truly lovee you isell... ❄️❤️
+                </p>
             </div>
-            
-            <div id="countdown-display" class="countdown hidden">4</div>
-            
-            <div class="bottom-controls">
-                <div id="recording-timer" class="timer glass-panel hidden">00:00</div>
-                <button id="btn-record" class="btn-record">
-                    <div class="record-inner"></div>
-                </button>
+            <div class="envelope-front"></div>
+            <div class="flap"></div>
+        </div>
+        
+        <button id="continue-btn" onclick="startTransition()">Lanjutkan ✨</button>
+    </div>
+
+    <!-- TRANSITION LYRICS -->
+    <div id="lyrics-screen">
+        <div id="lyric-text"></div>
+    </div>
+
+    <!-- PHASE 2: WINTER GALLERY -->
+    <div id="phase2">
+        <div id="stars-container"></div>
+        <div class="crt-overlay"></div>
+        <div id="gallery-container"></div>
+    </div>
+
+    <!-- PHASE 3: MODAL POLAROID -->
+    <div id="modal">
+        <div class="close-btn" onclick="closeModal()">✕</div>
+        <div class="polaroid">
+            <img src="" alt="Memory" class="polaroid-img" id="modal-img">
+            <div class="polaroid-text-container">
+                <div class="burn-text" id="modal-text"></div>
             </div>
         </div>
-    </section>
+    </div>
 
-    <!-- 3. RESULT VIEW -->
-    <section id="result-view" class="view-container hidden">
-        <div class="result-container text-center">
-            <h2>Video Kamu Siap! ✨</h2>
-            <div class="video-wrapper">
-                <video id="result-video" controls playsinline></video>
-            </div>
-            <div class="action-buttons">
-                <button id="btn-download" class="btn-primary">Download Video</button>
-                <button id="btn-retake" class="btn-secondary">Rekam Ulang</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Audio Element -->
-    <audio id="bg-music" src="foto_blur.mp3" crossorigin="anonymous"></audio>
-
-    <!-- MediaPipe Vision (ES Modules loaded via JS) -->
-    <script type="module" src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

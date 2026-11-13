@@ -1,331 +1,272 @@
-// Menggunakan versi 0.10.0 yang stabil tanpa tambahan path vision_bundle.js
-import {
-    HandLandmarker,
-    FilesetResolver
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0";
-
 // ==========================================
-// ⚙️ KONFIGURASI UTAMA (MUDAH DIUBAH)
-// ==========================================
-const VIDEO_DURATION = 15;        
-const AUDIO_START_OFFSET = 59.4;    
-const AUDIO_START_DELAY = 0;      
-const BLUR_AMOUNT = 12;           
+// ⚙️ BAGIAN SETTING (SILAHKAN UBAH DI SINI)
 // ==========================================
 
-// --- UI Elements ---
-const views = {
-    landing: document.getElementById('landing-view'),
-    camera: document.getElementById('camera-view'),
-    result: document.getElementById('result-view')
-};
+// 1. SETTING AUDIO & PERGANTIAN LAGU NATAL
+const LAGU_UTAMA_SRC = 'shape.mp3';   // Lagu utama (Backstreet Boys - Shape of My Heart)
+const LAGU_NATAL_SRC = 'natal.mp3';   // Nama file lagu Natal yang diputar setelah lagu utama habis
 
-const rawVideo = document.getElementById('raw-video');
-const renderCanvas = document.getElementById('render-canvas');
-const ctx = renderCanvas.getContext('2d');
-const resultVideo = document.getElementById('result-video');
-const bgMusic = document.getElementById('bg-music');
+// Tentukan di detik ke berapa lirik lagu utama mulai dinyanyikan
+const MULAI_LIRIK_DETIK = 142.5;
 
-const btnStart = document.getElementById('btn-start');
-const loadingText = document.getElementById('loading-text');
-const btnRecord = document.getElementById('btn-record');
-const countdownDisplay = document.getElementById('countdown-display');
-const timerDisplay = document.getElementById('recording-timer');
-const btnDownload = document.getElementById('btn-download');
-const btnRetake = document.getElementById('btn-retake');
+// Jumlah partikel salju di layar
+const SNOW_COUNT = 65;
 
-// --- State Variables ---
-let handLandmarker = null;
-let isCameraActive = false;
-let isRecording = false;
-let isPeaceSignActive = false;
-let mediaRecorder = null;
-let recordedChunks = [];
-let finalBlobUrl = null;
-let recordingInterval = null;
-let audioContext = null;
-let audioDest = null;
-let lastVideoTime = -1;
+// Format lirik: { text: "kata-katanya", duration: berapa_lama_teks_tampil_dalam_detik }
+const LYRICS = [
+    { text: "I don't know where to start", duration: 4.0 },
+    { text: "But to show you", duration: 2.7 },
+    { text: "the shape", duration: 1.0 },
+    { text: "of. . .", duration: 0.7 },
+    { text: "my heart...", duration: 3.7 }
+];
 
-// --- Initialize AI Model (Dengan Fallback CPU) ---
-async function initMediaPipe() {
-    try {
-        // PENTING: Path wasm juga disesuaikan ke versi 0.10.0
-        const vision = await FilesetResolver.forVisionTasks(
-            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
-        );
-        
-        try {
-            handLandmarker = await HandLandmarker.createFromOptions(vision, {
-                baseOptions: {
-                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-                    delegate: "GPU"
-                },
-                runningMode: "VIDEO",
-                numHands: 1
-            });
-        } catch (gpuError) {
-            console.warn("GPU gagal, beralih ke CPU...");
-            handLandmarker = await HandLandmarker.createFromOptions(vision, {
-                baseOptions: {
-                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-                    delegate: "CPU"
-                },
-                runningMode: "VIDEO",
-                numHands: 1
-            });
-        }
-        return true;
-    } catch (err) {
-        console.error("Gagal memuat AI MediaPipe:", err);
-        alert("Gagal memuat model AI. Pastikan internet jalan.");
-        return false;
-    }
-}
-// --- Navigation ---
-function showView(viewName) {
-    Object.values(views).forEach(v => v.classList.add('hidden'));
-    views[viewName].classList.remove('hidden');
-}
+// 2. Daftar Foto Kamu (Termasuk foto natal2.jpeg dari folder galeri_dalam)
+const imageSources = [
+    'galeri_dalam/atas.jpeg',
+    'galeri_dalam/biru_teman.jpeg',
+    'galeri_dalam/biru1.jpeg',
+    'galeri_dalam/biru2.jpeg',
+    'galeri_dalam/joging_1.jpeg',
+    'galeri_dalam/lap1.jpeg',
+    'galeri_dalam/lap2.jpeg',
+    'galeri_dalam/love1.jpeg',
+    'galeri_dalam/mall.jpeg',
+    'galeri_dalam/miniso1.jpeg',
+    'galeri_dalam/natal.jpeg',
+    'galeri_dalam/natal2.jpeg',
+    'galeri_dalam/perpus.jpeg',
+    'galeri_dalam/retret.jpeg'
+];
 
-// --- Start Button Logic (Request Permissions & Load) ---
-btnStart.addEventListener('click', async () => {
-    btnStart.classList.add('hidden');
-    loadingText.classList.remove('hidden');
+// 3. Kata-Kata Romantis & Nuansa Christmas Anniversary
+const romanticPhrases = [
+    "Merry Christmas, my love.", "Best Christmas gift is you.", "Our 1st Christmas Anniversary.",
+    "You are my everything.", "Forever isn't long enough.", "My heart is yours.",
+    "Always and forever.", "Written in the winter stars.", "My safe place.",
+    "Endless love for you.", "You complete my soul.", "Simply perfectly you.",
+    "I love you endlessly.", "My beautiful girl.", "One amazing year.",
+    "Just the beginning.", "You and me forever.", "My dream come true.",
+    "You make me smile.", "Forever my always.", "I adore you.",
+    "My favorite person.", "Life is better together.", "You are my sunshine.",
+    "Love of my life.", "Always on my mind.", "You stole my heart.",
+    "My perfect soulmate.", "Perfect in every way.", "Better with you.",
+    "My happily ever after.", "Every moment matters.", "You are so loved.",
+    "I am so lucky.", "My greatest adventure.", "Always by your side.",
+    "I choose you.", "My constant joy.", "You mean the world.",
+    "You are my peace.", "I cherish you.", "My best friend.",
+    "You are my rock.", "Love you to bits.", "You make me whole.",
+    "I am yours.", "You are my light.", "My heart beats you.",
+    "You are magic.", "You are my today.", "All of my tomorrows.",
+    "I love us.", "My sweet angel.", "You are my treasure.",
+    "My beautiful love.", "You inspire me.", "You are my gravity.",
+    "My one and only.", "Our love story.", "You are my compass.",
+    "I love your smile.", "You are my spark.", "My Christmas miracle.",
+    "You are my muse.", "Completely unconditionally yours.", "You have my heart.",
+    "My beautiful soulmate.", "You are my blessing.", "I love you more.",
+    "My favorite memory.", "You are my heaven.", "I am so grateful.",
+    "My lovely girl.", "You are my reason.", "I love your laugh.",
+    "You are my joy.", "My precious love.", "You are my warmth.",
+    "I am devoted.", "You are my star.", "My deepest love.",
+    "You are my destiny.", "I adore your heart.", "My ultimate happiness.",
+    "You are my dream.", "I love your soul.", "My everyday magic.",
+    "You are my comfort.", "I am spellbound.", "My truest love.",
+    "You are my passion.", "I love you deeply.", "My greatest gift.",
+    "You are my breath.", "I am captivated.", "My lovely sweet.",
+    "You are my wonder.", "I deeply love you.", "My perfect match.",
+    "You are my dawn.", "I love you always.", "My eternal flame.", "You are my home."
+];
 
-    // Init AI
-    if (!handLandmarker) {
-        const success = await initMediaPipe();
-        if (!success) {
-            btnStart.classList.remove('hidden');
-            loadingText.classList.add('hidden');
-            return;
-        }
-    }
+// ==========================================
+// 🚀 LOGIKA PROGRAM
+// ==========================================
 
-    // Init Camera (9:16 Ratio for mobile)
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 1280 } },
-            audio: true // Request mic permission just in case, though we use local audio
+const bgMusic = document.getElementById('bgMusic');
+let isEnvelopeOpened = false;
+let isChristmasSongActive = false;
+
+// Inisialisasi lagu utama & listener saat lagu utama selesai
+bgMusic.src = LAGU_UTAMA_SRC;
+bgMusic.loop = false;
+
+bgMusic.addEventListener('ended', () => {
+    if (!isChristmasSongActive) {
+        isChristmasSongActive = true;
+        bgMusic.src = LAGU_NATAL_SRC;
+        bgMusic.loop = true; // Lagu Natal akan terus berulang setelah berganti
+        bgMusic.volume = 0.85;
+        bgMusic.play().catch(err => {
+            console.warn("Lagu Natal gagal diputar. Pastikan file '" + LAGU_NATAL_SRC + "' ada di folder proyek:", err);
         });
-        rawVideo.srcObject = stream;
-        
-        rawVideo.onloadedmetadata = () => {
-            rawVideo.play();
-            // Sesuaikan ukuran canvas dengan resolusi asli video kamera
-            renderCanvas.width = rawVideo.videoWidth;
-            renderCanvas.height = rawVideo.videoHeight;
-            isCameraActive = true;
-            
-            // Start Render Loop
-            requestAnimationFrame(renderLoop);
-            
-            // Tampilkan Kamera UI
-            showView('camera');
-        };
-    } catch (err) {
-        alert("Izin kamera diperlukan untuk menggunakan aplikasi ini.");
-        btnStart.classList.remove('hidden');
-        loadingText.classList.add('hidden');
     }
 });
 
-// --- Deteksi V-Sign (✌🏼) Logika ---
-function detectPeaceSign(landmarks) {
-    if (!landmarks || landmarks.length === 0) return false;
-    const hand = landmarks[0];
-    
-    // Landmark tips & pips
-    // Index: tip 8, pip 6
-    // Middle: tip 12, pip 10
-    // Ring: tip 16, pip 14
-    // Pinky: tip 20, pip 18
-    
-    const isIndexUp = hand[8].y < hand[6].y;
-    const isMiddleUp = hand[12].y < hand[10].y;
-    const isRingDown = hand[16].y > hand[14].y;
-    const isPinkyDown = hand[20].y > hand[18].y;
-
-    return isIndexUp && isMiddleUp && isRingDown && isPinkyDown;
-}
-
-// --- Render Loop (Menggambar ke Canvas + Efek Blur) ---
-function renderLoop() {
-    if (!isCameraActive) return;
-
-    // 1. Prediksi AI
-    let startTimeMs = performance.now();
-    if (rawVideo.currentTime !== lastVideoTime) {
-        lastVideoTime = rawVideo.currentTime;
-        const results = handLandmarker.detectForVideo(rawVideo, startTimeMs);
-        isPeaceSignActive = detectPeaceSign(results.landmarks);
-    }
-
-    // 2. Gambar ke Canvas
-    ctx.save();
-    
-    // Mirroring kamera depan agar seperti cermin
-    ctx.translate(renderCanvas.width, 0);
-    ctx.scale(-1, 1);
-
-    // Terapkan blur jika terdeteksi gesture
-    if (isPeaceSignActive) {
-        ctx.filter = `blur(${BLUR_AMOUNT}px)`;
-    } else {
-        ctx.filter = 'none';
-    }
-
-    ctx.drawImage(rawVideo, 0, 0, renderCanvas.width, renderCanvas.height);
-    ctx.restore();
-
-    requestAnimationFrame(renderLoop);
-}
-
-// --- Setup Audio Routing (Web Audio API) ---
-function setupAudioRouting() {
-    if (!audioContext) {
-        // Init Audio Context (Harus dilakukan setelah interaksi user)
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const audioSource = audioContext.createMediaElementSource(bgMusic);
-        audioDest = audioContext.createMediaStreamDestination();
-        
-        // Routing ke Stream Destinasi (Untuk direkam)
-        audioSource.connect(audioDest);
-        // Routing ke Speaker (Untuk didengar user)
-        audioSource.connect(audioContext.destination);
-    }
-    // Resume context if suspended
-    if(audioContext.state === 'suspended') {
-        audioContext.resume();
-    }
-}
-
-// --- Recording Logic ---
-btnRecord.addEventListener('click', () => {
-    if (isRecording) return;
-    
-    setupAudioRouting();
-
-    // Mulai Countdown
-    let count = 4;
-    countdownDisplay.innerText = count;
-    countdownDisplay.classList.remove('hidden');
-    btnRecord.style.pointerEvents = 'none'; // Disable klik
-
-    const countInterval = setInterval(() => {
-        count--;
-        if (count > 0) {
-            countdownDisplay.innerText = count;
-        } else {
-            clearInterval(countInterval);
-            countdownDisplay.classList.add('hidden');
-            startRecording();
-        }
-    }, 1000);
+// Jalankan efek salju segera saat halaman dibuka
+document.addEventListener('DOMContentLoaded', () => {
+    generateSnow();
 });
 
-function getBestMimeType() {
-    const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
-    for (let t of types) {
-        if (MediaRecorder.isTypeSupported(t)) return t;
+function generateSnow() {
+    const snowContainer = document.getElementById('snow-container');
+    if (!snowContainer) return;
+    snowContainer.innerHTML = '';
+
+    for (let i = 0; i < SNOW_COUNT; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+
+        const size = Math.random() * 5 + 3; // Ukuran 3px - 8px
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.opacity = `${Math.random() * 0.65 + 0.3}`;
+        flake.style.animationDuration = `${Math.random() * 8 + 7}s`;
+        flake.style.animationDelay = `${Math.random() * -15}s`;
+
+        snowContainer.appendChild(flake);
     }
-    return '';
 }
 
-function startRecording() {
-    isRecording = true;
-    recordedChunks = [];
-    btnRecord.classList.add('recording');
-    btnRecord.style.pointerEvents = 'auto'; // Re-enable jika ingin manual stop (opsional)
+function openEnvelope() {
+    if (isEnvelopeOpened) return;
+    isEnvelopeOpened = true;
 
-    // 1. Ambil Stream dari Canvas (Ini membawa efek blur)
-    const canvasStream = renderCanvas.captureStream(30);
-    let finalStream = canvasStream;
+    // Putar lagu utama dengan volume lembut saat surat dibaca
+    bgMusic.volume = 0.35;
+    bgMusic.play().catch(e => console.log("Menunggu interaksi user:", e));
 
-    // 2. Gabungkan dengan Audio Stream dari file mp3
-    try {
-        const audioTrack = audioDest.stream.getAudioTracks()[0];
-        if (audioTrack) {
-            finalStream = new MediaStream([
-                canvasStream.getVideoTracks()[0], 
-                audioTrack
-            ]);
-        }
-    } catch(e) {
-        console.warn("Gagal menggabungkan audio, merekam video saja.", e);
-    }
+    const wrapper = document.querySelector('.envelope-wrapper');
+    const overlay = document.getElementById('letter-overlay');
+    const btn = document.getElementById('continue-btn');
 
-    // 3. Konfigurasi MediaRecorder
-    mediaRecorder = new MediaRecorder(finalStream, { mimeType: getBestMimeType() });
+    // 1. Buka tutup amplop & tarik surat keluar ke atas
+    wrapper.classList.add('open');
 
-    mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) recordedChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = finalizeVideo;
-
-    // 4. Mulai Rekam & Musik berdasarkan Config
-    mediaRecorder.start();
-    
+    // 2. Setelah 1.1 detik, amplop menghilang & surat membesar ke tengah
     setTimeout(() => {
-        bgMusic.currentTime = AUDIO_START_OFFSET;
-        bgMusic.play().catch(e => console.log("Lagu gagal diputar, pastikan file ada di assets/audio/music.mp3", e));
-    }, AUDIO_START_DELAY * 1000);
+        wrapper.classList.add('read-mode');
+        overlay.classList.add('active');
+    }, 1100);
 
-    // 5. UI Timer & Auto Stop
-    timerDisplay.classList.remove('hidden');
-    let elapsed = 0;
-    timerDisplay.innerText = `00:00`;
-    
-    recordingInterval = setInterval(() => {
-        elapsed++;
-        let sec = elapsed < 10 ? `0${elapsed}` : elapsed;
-        timerDisplay.innerText = `00:${sec}`;
+    // 3. Munculkan tombol lanjutkan
+    setTimeout(() => {
+        btn.classList.add('visible');
+    }, 2200);
+}
 
-        if (elapsed >= VIDEO_DURATION) {
-            stopRecording();
+function startTransition() {
+    document.getElementById('phase1').style.opacity = '0';
+
+    setTimeout(() => {
+        document.getElementById('phase1').style.display = 'none';
+
+        // Sinkronisasi lirik hanya dilakukan jika lagu utama masih berjalan
+        if (!isChristmasSongActive) {
+            bgMusic.currentTime = MULAI_LIRIK_DETIK;
+            bgMusic.volume = 0.4;
         }
+
+        // Munculkan layar lirik
+        const lyricScreen = document.getElementById('lyrics-screen');
+        lyricScreen.classList.add('active');
+
+        playLyrics();
     }, 1000);
 }
 
-function stopRecording() {
-    if (!isRecording) return;
-    isRecording = false;
-    clearInterval(recordingInterval);
-    
-    mediaRecorder.stop(); // memicu mediaRecorder.onstop
-    bgMusic.pause();
-    bgMusic.currentTime = 0;
-    
-    btnRecord.classList.remove('recording');
-    timerDisplay.classList.add('hidden');
+async function playLyrics() {
+    const textElement = document.getElementById('lyric-text');
+
+    for (let i = 0; i < LYRICS.length; i++) {
+        textElement.innerText = LYRICS[i].text;
+        textElement.classList.add('show');
+
+        await new Promise(r => setTimeout(r, LYRICS[i].duration * 1000));
+
+        textElement.classList.remove('show');
+        await new Promise(r => setTimeout(r, 500));
+    }
+
+    // Masuk ke mode galeri musim dingin
+    document.getElementById('lyrics-screen').style.opacity = '0';
+    setTimeout(() => {
+        document.getElementById('lyrics-screen').style.display = 'none';
+        startGallery();
+    }, 700);
 }
 
-function finalizeVideo() {
-    // Buat file Blob dari chunk yang direkam
-    const blob = new Blob(recordedChunks, { type: getBestMimeType() || 'video/webm' });
-    if (finalBlobUrl) URL.revokeObjectURL(finalBlobUrl);
-    finalBlobUrl = URL.createObjectURL(blob);
-
-    // Tampilkan di Halaman Hasil
-    resultVideo.src = finalBlobUrl;
-    showView('result');
+function startGallery() {
+    document.getElementById('phase2').classList.add('active');
+    generateStars();
+    generateGallery();
 }
 
-// --- Result Actions ---
-btnDownload.addEventListener('click', () => {
-    if (!finalBlobUrl) return;
-    const a = document.createElement('a');
-    a.style.display = 'none';
-    a.href = finalBlobUrl;
-    a.download = `StudioMini_Video_${new Date().getTime()}.webm`; // Fallback ext
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-});
+function generateStars() {
+    const starContainer = document.getElementById('stars-container');
+    starContainer.innerHTML = '';
 
-btnRetake.addEventListener('click', () => {
-    // Kembali ke kamera
-    showView('camera');
-});
+    for (let i = 0; i < 35; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.width = `${Math.random() * 3 + 1.5}px`;
+        star.style.height = star.style.width;
+        star.style.animationDuration = `${Math.random() * 10 + 10}s`;
+        star.style.animationDelay = `${Math.random() * -10}s`;
+        starContainer.appendChild(star);
+    }
+}
+
+function generateGallery() {
+    const container = document.getElementById('gallery-container');
+    container.innerHTML = '';
+
+    for (let i = 0; i < 4; i++) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const marquee = document.createElement('div');
+        marquee.className = 'marquee';
+
+        let rowImages = '';
+        let shuffledImages = [...imageSources].sort(() => 0.5 - Math.random());
+
+        for (let j = 0; j < 15; j++) {
+            const img = shuffledImages[j % shuffledImages.length];
+            rowImages += `<img src="${img}" class="photo-item" onclick="openPhoto(this.src)">`;
+        }
+        marquee.innerHTML = rowImages + rowImages;
+        row.appendChild(marquee);
+        container.appendChild(row);
+    }
+}
+
+function openPhoto(src) {
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalText = document.getElementById('modal-text');
+
+    modalText.classList.remove('reveal');
+    modalText.innerText = '';
+
+    modalImg.src = src;
+    modal.classList.add('active');
+
+    const randomPhrase = romanticPhrases[Math.floor(Math.random() * romanticPhrases.length)];
+    const wordCount = randomPhrase.split(' ').length;
+
+    if (wordCount === 1) modalText.style.fontSize = '3.5rem';
+    else if (wordCount === 2) modalText.style.fontSize = '2.8rem';
+    else if (wordCount === 3) modalText.style.fontSize = '2.2rem';
+    else modalText.style.fontSize = '1.8rem';
+
+    modalText.innerText = randomPhrase;
+
+    setTimeout(() => {
+        modalText.classList.add('reveal');
+    }, 400);
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    document.getElementById('modal-text').classList.remove('reveal');
+}
