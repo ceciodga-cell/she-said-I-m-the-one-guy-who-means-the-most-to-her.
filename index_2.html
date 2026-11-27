@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Merry Christmas & Happy 1st Anniversary!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Spectral:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style_2.css">
+</head>
+<body>
+
+    <!-- AUDIO ELEMENT (Tanpa atribut 'loop' agar event 'ended' terpicu saat lagu utama habis) -->
+    <audio id="bgMusic" src="shape.mp3" preload="auto"></audio>
+
+    <!-- GLOBAL SNOWFALL OVERLAY -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <!-- PHASE 1: CHRISTMAS ENVELOPE -->
+    <div id="phase1">
+        <!-- Overlay gelap transparan saat surat dibaca -->
+        <div id="letter-overlay"></div>
+
+        <!-- Floating Decorations (Tetap memakai aset folder awal_surat) -->
+        <div class="decor" style="top: 12%; left: 8%; width: 100px; height: 100px; animation-delay: 0s;">
+            <img src="awal_surat/teddy.png" alt="Teddy">
+        </div>
+
+        <div class="decor" style="top: 16%; right: 8%; width: 160px; height: auto; animation-delay: 1s;">
+            <img src="awal_surat/flower.png" alt="Flower">
+        </div>
+
+        <div class="decor" style="bottom: 14%; left: 12%; animation-delay: 2s;">
+            <img src="awal_surat/hati.png" alt="Heart">
+        </div>
+
+        <div class="decor" style="bottom: 10%; right: 12%; animation-delay: 0.5s;">
+            <img src="awal_surat/spark.png" alt="Sparkle">
+        </div>
+
+        <!-- Struktur Amplop Natal Romantis -->
+        <div class="envelope-wrapper" onclick="openEnvelope()">
+            <div class="envelope-back"></div>
+            <div class="letter">
+                <span class="christmas-badge">🎄 17 Desember • Christmas Anniversary ✨</span>
+                <h2>Merry Christmas & Happy 1st Anniversary!</h2>
+                <p>
+                    Sayaaaaanggg makasiii udah nemenin aku selama ini, makasi udah selalu ada buat aku even in my lowest. 
+                    Di hari Natal sekolah dan aniv yang spesial ini, aku bersyukur banget punya kamu. 
+                    I love u with ALLLL MY HEARTHH ISEEELLLL, i know it just the beginning of us, 
+                    and i excited to see us in future like how we celebrate 80th Anniversary of us. 
+                    I am truly lovee you isell... ❄️❤️
+                </p>
+            </div>
+            <div class="envelope-front"></div>
+            <div class="flap"></div>
+        </div>
+        
+        <button id="continue-btn" onclick="startTransition()">Lanjutkan ✨</button>
+    </div>
+
+    <!-- TRANSITION LYRICS -->
+    <div id="lyrics-screen">
+        <div id="lyric-text"></div>
+    </div>
+
+    <!-- PHASE 2: WINTER GALLERY -->
+    <div id="phase2">
+        <div id="stars-container"></div>
+        <div class="crt-overlay"></div>
+        <div id="gallery-container"></div>
+    </div>
+
+    <!-- PHASE 3: MODAL POLAROID -->
+    <div id="modal">
+        <div class="close-btn" onclick="closeModal()">✕</div>
+        <div class="polaroid">
+            <img src="" alt="Memory" class="polaroid-img" id="modal-img">
+            <div class="polaroid-text-container">
+                <div class="burn-text" id="modal-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="secret-config.js"></script>
+<script src="script_2.js"></script>
+<script src="museum-bridge.js"></script>
+</body>
+</html>

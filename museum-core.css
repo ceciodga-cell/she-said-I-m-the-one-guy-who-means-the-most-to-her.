@@ -1,0 +1,513 @@
+/* ==========================================================
+   MUSEUM CORE — lapisan redesign "System Terminal + The Museum of Us"
+   Dimuat SETELAH style.css & toybox.css. Tidak mengganti ID/fungsi.
+   Warna semua mode tetap berasal dari variabel lama (--primary-color dst).
+   Aktif hanya saat <body class="museum-skin"> (tema rahasia memiliki
+   penyajian panggung sinematik tersendiri).
+   ========================================================== */
+
+:root {
+    --font-display: 'Spectral', Georgia, 'Times New Roman', serif;
+    --ease-door: cubic-bezier(.2, .75, .1, 1);
+    --museum-gold: #d4af37;
+    --museum-crimson: #9f1239;
+}
+
+body.museum-skin {
+    /* turunan warna: selalu total 100% agar tidak semi-transparan tak sengaja */
+    --wall: color-mix(in srgb, var(--primary-color) 52%, transparent);
+    --wall-strong: color-mix(in srgb, var(--primary-color) 78%, transparent);
+    --wall-faint: color-mix(in srgb, var(--primary-color) 10%, transparent);
+    --lit: color-mix(in srgb, var(--primary-color) 15%, transparent);
+    --btn-bg: var(--primary-hover);
+    --btn-ink: #ffffff;
+
+    padding: 0;
+    align-items: stretch;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+body.museum-skin.theme-pacar {
+    --wall: color-mix(in srgb, var(--primary-color) 42%, var(--museum-gold));
+    --wall-strong: color-mix(in srgb, var(--primary-color) 58%, var(--museum-gold));
+}
+body.museum-skin.theme-creator { --btn-bg: var(--primary-color); --btn-ink: #0a0a0a; }
+body.theme-toybox {
+    --badge-bg: #701a75;
+    --badge-text: #fdf4ff;
+}
+body.theme-secret-surprise {
+    --badge-bg: #831843;
+    --badge-text: #fdf2f8;
+}
+body.theme-secret-surprise .btn-primary {
+    background: linear-gradient(135deg, #be185d, #db2777);
+    color: #ffffff;
+}
+body.theme-secret-surprise .gift-box-stage {
+    margin-top: 30px;
+}
+body.theme-secret-surprise .secret-gift-box.opened .gift-lid {
+    transform: translate(-18px, -22px) rotate(-24deg);
+    opacity: .72;
+}
+
+/* ---------- latar (emoji diganti canvas vektor) ---------- */
+body.museum-skin .bg-hearts-container,
+body.museum-skin .emoji-bg,
+body.theme-secret-offline .emoji-bg,
+body.theme-secret-warm .emoji-bg,
+body.theme-secret-surprise .emoji-bg,
+body.theme-toybox .emoji-bg {
+    display: none !important;
+}
+body.museum-skin .bg-grid-pattern {
+    background-image:
+        linear-gradient(var(--wall-faint) 1px, transparent 1px),
+        linear-gradient(90deg, var(--wall-faint) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 25%, transparent 78%);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 25%, transparent 78%);
+}
+#ambientCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 2; pointer-events: none; transition: opacity .8s ease;
+}
+body:not(.museum-skin):not(.theme-secret-warm):not(.theme-secret-surprise) #ambientCanvas { opacity: 0; }
+
+/* ---------- shell: stage museum penuh ---------- */
+body.museum-skin .app-container {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 100vh; min-height: 100dvh;
+    margin: 0 auto;
+    display: flex; flex-direction: column;
+    background: transparent; border: 0; border-radius: 0;
+    box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    overflow: visible;
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+}
+
+/* header -> strip tiket pengunjung */
+body.museum-skin .terminal-header {
+    background: none;
+    padding: calc(12px + env(safe-area-inset-top)) clamp(14px, 4vw, 40px) 12px;
+    border-bottom: 1px solid var(--wall);
+    gap: 14px;
+    position: relative;
+    z-index: 20;
+}
+body.museum-skin .terminal-dots { display: none; }
+body.museum-skin .terminal-title {
+    text-align: left; font-size: 12px; font-weight: 500;
+    letter-spacing: .04em; opacity: .92;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.museum-skin .mode-badge {
+    flex-shrink: 0;
+    border-radius: 3px;
+    padding: 8px 16px;
+    min-height: 34px;
+    display: inline-flex; align-items: center;
+    font-size: 11px; letter-spacing: .04em; text-transform: none;
+    -webkit-mask: radial-gradient(circle 4.5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 4.5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 4.5px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 4.5px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+body.museum-skin .terminal-body {
+    flex: 1; min-height: 0;
+    padding: clamp(16px, 4vw, 48px) clamp(14px, 4vw, 40px) calc(28px + env(safe-area-inset-bottom));
+    justify-content: center;
+}
+body.museum-skin .scene { width: 100%; max-width: 760px; margin-inline: auto; position: relative; }
+
+/* pindah ruangan: pintu terbuka dari tengah */
+@keyframes doorsOpen {
+    from { clip-path: inset(0 50% 0 50%); opacity: .2; }
+    to   { clip-path: inset(-60px -60px -60px -60px); opacity: 1; }
+}
+body.museum-skin .scene.active { animation: doorsOpen .7s var(--ease-door); transform: none; }
+
+/* ---------- tipografi & kontrol ---------- */
+body.museum-skin input[type="text"] {
+    background: transparent;
+    border: 0; border-bottom: 2px solid var(--wall);
+    border-radius: 0;
+    padding: 12px 4px;
+    font-size: 16px;
+    min-height: 44px;
+    box-shadow: none;
+    transition: border-color .3s ease;
+}
+body.museum-skin input[type="text"]::placeholder { color: var(--text-muted); opacity: .65; }
+body.museum-skin input[type="text"]:focus {
+    border-bottom-color: var(--primary-color);
+    box-shadow: 0 6px 14px -10px var(--primary-color);
+}
+body.museum-skin .input-label { font-size: 12px; letter-spacing: .03em; }
+body.museum-skin .input-wrapper { align-items: flex-end; gap: 16px; }
+
+body.museum-skin .btn,
+body.museum-skin .nb-btn {
+    min-height: 44px;
+}
+
+body.museum-skin .btn-primary,
+body.museum-skin .btn-action {
+    position: relative; isolation: isolate; overflow: hidden;
+    background: var(--btn-bg); color: var(--btn-ink);
+    border-radius: 4px;
+    font-family: var(--font-code);
+    font-size: 13px; letter-spacing: .05em;
+    box-shadow: none;
+    transition: transform .15s ease, letter-spacing .25s ease;
+}
+body.museum-skin .btn-primary::before,
+body.museum-skin .btn-action::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(100deg, transparent 0 30%, rgba(255,255,255,.28) 50%, transparent 70% 100%);
+    transform: translateX(-120%);
+    transition: transform .6s var(--ease-door);
+}
+body.museum-skin .btn-primary:hover::before,
+body.museum-skin .btn-action:hover::before { transform: translateX(120%); }
+body.museum-skin .btn-primary:hover,
+body.museum-skin .btn-action:hover { background: var(--btn-bg); transform: none; letter-spacing: .08em; }
+body.museum-skin .btn:active { transform: translateY(1px); }
+body.museum-skin .btn-secondary {
+    border-radius: 4px;
+    font-family: var(--font-code);
+    font-size: 13px;
+    border-color: var(--wall);
+}
+body.museum-skin .btn:focus-visible,
+body.museum-skin input:focus-visible,
+body.museum-skin button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+}
+
+/* Hapus garis ASCII mentah pada tampilan museum dan ganti dengan garis arsitektural tipis */
+body.museum-skin .ascii-line {
+    height: 1px;
+    margin: 10px 0;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    border: 0;
+    background: linear-gradient(90deg, transparent, var(--wall-strong), transparent);
+    opacity: .85;
+}
+
+/* ---------- opening: placard dinding lobi ---------- */
+body.museum-skin #sceneIntroUmum .console-box {
+    position: relative;
+    width: 100%;
+    padding: clamp(22px, 5vw, 36px);
+    background: color-mix(in srgb, var(--primary-color) 6%, transparent);
+    border: 1px solid var(--wall);
+    border-left: 1px solid var(--wall);
+    border-radius: 0;
+    font-size: 13.5px; line-height: 1.75;
+}
+body.museum-skin #sceneIntroUmum .console-box::before,
+body.museum-skin #sceneIntroUmum .console-box::after {
+    content: ""; position: absolute; width: 16px; height: 16px;
+    border: 0 solid var(--primary-color);
+}
+body.museum-skin #sceneIntroUmum .console-box::before { top: -7px; left: -7px; border-top-width: 2px; border-left-width: 2px; }
+body.museum-skin #sceneIntroUmum .console-box::after { bottom: -7px; right: -7px; border-bottom-width: 2px; border-right-width: 2px; }
+body.museum-skin #sceneIntroUmum .ascii-line { display: none; }
+body.museum-skin #textIntroUmum p:first-child {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 5.2vw, 31px); line-height: 1.22;
+    font-weight: 600; letter-spacing: -.01em;
+    margin-bottom: 18px;
+}
+body.museum-skin #textIntroUmum p { margin-bottom: 12px; }
+body.museum-skin #sceneIntroUmum { max-width: 640px; }
+body.museum-skin #nameInputGroup { margin-top: 14px; width: 100%; }
+@media (min-width: 1000px) {
+    body.museum-skin #sceneIntroUmum { max-width: 1020px; flex-direction: row; align-items: center; gap: 56px; }
+    body.museum-skin #sceneIntroUmum .console-box { flex: 1 1 58%; padding: 28px 34px; font-size: 13px; line-height: 1.65; }
+    body.museum-skin #textIntroUmum p { margin-bottom: 10px; }
+    body.museum-skin #textIntroUmum p:first-child { margin-bottom: 14px; }
+    body.museum-skin #nameInputGroup { flex: 1 1 36%; margin-top: 0; }
+    body.museum-skin #nameInputGroup .input-wrapper { flex-direction: column; align-items: stretch; }
+    body.museum-skin #nameInputGroup .btn { width: 100%; padding: 14px; }
+}
+
+/* ---------- CHROME KONSISTEN UNTUK SEMUA RUANGAN & MINI-GAME ---------- */
+body.museum-skin .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum) {
+    position: relative;
+    padding: clamp(16px, 3.2vw, 30px);
+    background: color-mix(in srgb, var(--bg-main) 88%, transparent);
+    border: 1px solid var(--wall-strong);
+    box-shadow:
+        0 24px 64px rgba(0, 0, 0, .42),
+        inset 0 1px 0 color-mix(in srgb, var(--primary-color) 28%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+}
+body.museum-skin.theme-pacar .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum) {
+    background: color-mix(in srgb, var(--bg-main) 92%, #fff);
+    box-shadow:
+        0 22px 54px rgba(131, 24, 67, .16),
+        inset 0 0 0 1px rgba(212, 175, 55, .28);
+}
+
+/* Siku bingkai pameran pada semua panel ruangan */
+body.museum-skin .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum)::before,
+body.museum-skin .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum)::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 0 solid var(--primary-color);
+    pointer-events: none;
+}
+body.museum-skin .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum)::before {
+    top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px;
+}
+body.museum-skin .scene.active:not(#sceneMenuUtama):not(#sceneIntroUmum)::after {
+    bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px;
+}
+
+/* Judul ruangan dengan Spectral */
+body.museum-skin .ptn-container h2,
+body.museum-skin .ptn-container h3,
+body.museum-skin .snake-header h2,
+body.museum-skin .progress-card h3,
+body.museum-skin .secret-ach-title,
+body.museum-skin .toybox-title {
+    font-family: var(--font-display);
+    letter-spacing: .01em;
+}
+
+/* Intro Mode, MiniGame Locked, Shutdown, PTN, Progress */
+body.museum-skin #sceneIntroMode .console-box,
+body.museum-skin #sceneMiniGame .console-box,
+body.museum-skin #sceneShutdown .console-box,
+body.museum-skin .ptn-welcome-box,
+body.museum-skin .result-card,
+body.museum-skin .progress-card {
+    background: color-mix(in srgb, var(--bg-main) 72%, var(--primary-color) 6%);
+    border: 1px solid var(--wall);
+    border-radius: 4px;
+}
+body.museum-skin.theme-pacar #sceneIntroMode .console-box,
+body.museum-skin.theme-pacar #sceneMiniGame .console-box,
+body.museum-skin.theme-pacar #sceneShutdown .console-box,
+body.museum-skin.theme-pacar .ptn-welcome-box,
+body.museum-skin.theme-pacar .result-card,
+body.museum-skin.theme-pacar .progress-card {
+    background: rgba(255, 255, 255, .72);
+    border-color: color-mix(in srgb, var(--primary-color) 35%, var(--museum-gold));
+}
+body.museum-skin .prog-details p {
+    padding: 8px 0;
+    margin: 0;
+    border-bottom: 1px dashed var(--wall);
+    gap: 12px;
+}
+body.museum-skin .prog-details p:last-child { border-bottom: 0; }
+
+/* ---------- ARCADE EXHIBIT BEZEL & KONTROL SENTUH (3 GAME) ---------- */
+body.museum-skin #sceneGameUlar { max-width: 520px; }
+body.museum-skin #sceneTowerSurvival,
+body.museum-skin #sceneNeonBreaker { max-width: 460px; }
+
+body.museum-skin #sceneGameUlar .snake-header {
+    padding: 10px 14px;
+    background: color-mix(in srgb, var(--bg-main) 75%, var(--primary-color) 8%);
+    border: 1px solid var(--wall);
+    border-radius: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+body.museum-skin #sceneGameUlar .canvas-wrapper {
+    padding: 8px;
+    background: #06080f;
+    border: 2px solid var(--wall-strong);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45), inset 0 0 14px rgba(255, 255, 255, .06);
+}
+body.museum-skin #sceneGameUlar #snakeCanvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+body.museum-skin #sceneGameUlar .ctrl-btn {
+    min-width: 52px;
+    min-height: 46px;
+    border-radius: 8px;
+    border: 1.5px solid var(--wall-strong);
+    background: color-mix(in srgb, var(--primary-color) 14%, var(--bg-main));
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+body.museum-skin #sceneGameUlar .snake-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+/* Tower Survival & Neon Breaker Bezel */
+body.museum-skin #sceneTowerSurvival .ts-icon-btn,
+body.museum-skin #sceneNeonBreaker .nb-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+body.museum-skin #sceneTowerSurvival .ts-pad-btn {
+    min-height: 48px;
+    min-width: 60px;
+}
+body.museum-skin #sceneTowerSurvival .ts-pad-jump {
+    min-width: 124px;
+}
+body.museum-skin #sceneTowerSurvival .ts-stage,
+body.museum-skin #sceneNeonBreaker .nb-stage {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 0 0 1px var(--wall);
+}
+body.museum-skin #sceneTowerSurvival .ts-upg-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+}
+
+/* ---------- SCENE 01: PLAKAT MEDALI PAMERAN ---------- */
+body.museum-skin .secret-ach-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, .86), rgba(253, 242, 248, .92));
+    border: 1.5px solid color-mix(in srgb, var(--primary-color) 40%, var(--museum-gold));
+    position: relative;
+}
+body.museum-skin .secret-ach-card::before {
+    content: "";
+    position: absolute;
+    left: 6px; top: 6px; bottom: 6px; width: 3px;
+    background: linear-gradient(to bottom, var(--museum-gold), var(--primary-color));
+    border-radius: 2px;
+}
+body.museum-skin .secret-ach-info { padding-left: 8px; }
+body.museum-skin .secret-ach-status {
+    background: linear-gradient(135deg, var(--museum-crimson), var(--primary-color));
+    border: 1px solid var(--museum-gold);
+}
+
+/* ---------- TEATER ASCII LETTERBOX & FINALE BUG FIX ---------- */
+.ascii-theater-overlay {
+    padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0e0712 0%, #000000 82%);
+}
+.ascii-theater-frame {
+    width: min(100%, 960px);
+    height: min(100%, calc(100dvh - 88px));
+    border: 1px solid rgba(255, 183, 197, .25);
+    border-radius: 6px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .95);
+}
+.ascii-theater-bar {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+}
+.theater-ctrl-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Sembunyikan baris duplikat lama yang ID gandanya sudah diperbaiki */
+#surpriseClosingLines .surprise-replay-row + .surprise-replay-row {
+    display: none;
+}
+
+/* ---------- gerbang pembuka & cahaya pindah mode (dibuat museum-ui.js) ---------- */
+.mc-veil {
+    position: fixed; inset: 0; z-index: 9000;
+    display: grid; place-items: center;
+    background: var(--bg-main);
+    transition: opacity .7s ease .1s, visibility 0s .8s;
+    cursor: pointer;
+}
+.mc-veil.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.mc-plan { width: min(78vw, 460px); height: auto; overflow: visible; }
+.mc-plan path, .mc-plan rect, .mc-plan line {
+    fill: none; stroke: var(--primary-color); stroke-width: 1.6;
+    stroke-linecap: square; stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: drawPlan 1.5s var(--ease-door) forwards;
+}
+.mc-plan .outer { stroke-width: 3; animation-duration: 1.2s; }
+.mc-plan .w2 { animation-delay: .35s; }
+.mc-plan .w3 { animation-delay: .55s; }
+.mc-plan .door { stroke-width: 1.2; opacity: .8; animation-delay: .9s; }
+.mc-plan circle { fill: var(--primary-color); opacity: 0; animation: dotOn .4s ease 1.5s forwards; }
+@keyframes drawPlan { to { stroke-dashoffset: 0; } }
+@keyframes dotOn { to { opacity: 1; } }
+
+.mc-bloom {
+    position: fixed; inset: 0; z-index: 8000; pointer-events: none;
+    background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%),
+                color-mix(in srgb, var(--primary-color) 34%, transparent) 0, transparent 48%);
+    animation: bloom 1.1s var(--ease-door) forwards;
+}
+.mc-bloom::after {
+    content: ""; position: absolute; left: var(--bx, 50%); top: var(--by, 50%);
+    width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+    border: 1.5px solid var(--primary-color);
+    animation: bloomRing 1.1s var(--ease-door) forwards;
+}
+@keyframes bloom { from { opacity: 0; } 25% { opacity: 1; } to { opacity: 0; } }
+@keyframes bloomRing { to { transform: scale(90); opacity: 0; border-width: .2px; } }
+
+/* ---------- MOBILE RESPONSIF ---------- */
+@media (max-width: 720px) {
+    body.museum-skin .terminal-title { font-size: 11px; }
+    body.museum-skin .mode-badge { padding: 6px 12px; font-size: 10px; }
+    body.museum-skin .terminal-body { padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); }
+
+    body.museum-skin #sceneIntroUmum { gap: 12px; }
+    body.museum-skin #sceneIntroUmum .console-box { padding: 14px 16px; font-size: 12.2px; line-height: 1.48; }
+    body.museum-skin #textIntroUmum p:first-child { font-size: 20px; margin-bottom: 10px; }
+    body.museum-skin #textIntroUmum p { margin-bottom: 6px; }
+    body.museum-skin #textIntroUmum ul { margin: 6px 0 6px 12px; }
+    body.museum-skin #textIntroUmum li { margin-bottom: 3px; }
+    body.museum-skin #nameInputGroup { padding: 14px 16px; margin-top: 4px; }
+
+    body.museum-skin input[type="text"] { font-size: 16px; }
+    body.museum-skin .input-wrapper { flex-direction: column; align-items: stretch; gap: 10px; }
+    body.museum-skin .input-wrapper .btn { width: 100%; padding: 13px; min-height: 46px; }
+
+    body.museum-skin #sceneGameUlar .snake-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+    body.museum-skin #sceneGameUlar #snakeCanvas {
+        width: min(300px, calc(100vw - 76px));
+        height: auto;
+    }
+    body.museum-skin #sceneTowerSurvival .ts-stage,
+    body.museum-skin #sceneNeonBreaker .nb-stage {
+        max-width: min(340px, calc(100vw - 64px));
+        max-height: 52dvh;
+    }
+}
+
+@media (max-width: 380px) {
+    body.museum-skin .terminal-title { display: none; }
+    body.museum-skin .mode-badge { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.museum-skin .scene.active { animation: none; }
+    body.museum-skin #sceneMenuUtama .menu-header::after { animation: none; }
+    .mc-veil, .mc-bloom { display: none; }
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+    }
+}

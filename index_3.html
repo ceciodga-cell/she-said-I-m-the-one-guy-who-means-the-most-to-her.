@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>her — JVKE (For You)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Spectral:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style_3.css" />
+</head>
+<body>
+  <!-- Stage ASCII Langsung Tanpa Layar Interface Awal -->
+  <main id="stage">
+    <pre id="ascii-output" aria-label="ASCII Canvas"></pre>
+    <div class="scanlines"></div>
+  </main>
+
+  <!-- Offscreen Canvas & Media -->
+  <canvas id="render-canvas"></canvas>
+  <video id="bg-video" src="cewek.mp4" muted loop playsinline preload="auto" style="display: none;"></video>
+  <audio id="bg-audio" src="her.mp3" preload="auto"></audio>
+
+  <script src="script_3.js"></script>
+</body>
+</html>
