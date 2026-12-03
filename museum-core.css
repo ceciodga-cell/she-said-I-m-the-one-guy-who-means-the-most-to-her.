@@ -511,3 +511,41 @@ body.museum-skin .secret-ach-status {
         scroll-behavior: auto !important;
     }
 }
+
+/* ==========================================================================
+   Teater ASCII / bunga terbuka (body.theater-open, diatur di museum-secret.js):
+   halaman di belakang overlay tidak perlu digambar, sehingga video "her" dan bunga
+   tidak berebut GPU/CPU dengan dunia museum, kanvas ambient, dan dekor latar.
+   ========================================================================== */
+body.theater-open #world,
+body.theater-open #ambientCanvas,
+body.theater-open #secBlackoutRoom,
+body.theater-open #secAlcoveStage,
+body.theater-open .mw-nav,
+body.theater-open #emoji-background,
+body.theater-open .bg-hearts-container,
+body.theater-open .bg-threat-overlay,
+body.theater-open .bg-grid-pattern,
+body.theater-open .app-container {
+    visibility: hidden !important;
+}
+
+/* ==========================================================================
+   Perbaikan klik/hover pintu di desktop:
+   bingkai lorong (.hf) adalah kotak transparan seukuran layar yang bertumpuk. Bingkai yang lebih
+   dekat ke kamera ikut menangkap kursor dan klik sehingga pintu di belakangnya tidak bisa
+   dihover/diklik (di mobile tidak terlihat karena kamera berhenti lebih dekat dan bingkai itu
+   sudah disembunyikan). Bingkai dibuat tembus klik; hanya pintu (.hd) yang menerima klik.
+   ========================================================================== */
+#world .hf {
+    pointer-events: none;
+}
+
+#world .hd {
+    pointer-events: auto;
+}
+
+#world .hd.mw-off {
+    pointer-events: none;
+}
+

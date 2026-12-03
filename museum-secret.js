@@ -254,4 +254,15 @@
         new MutationObserver(syncSecretStage).observe(s, { attributes: true, attributeFilter: ['class'] });
     });
     syncSecretStage();
+
+    // ---- 8) saat teater ASCII / bunga terbuka, hentikan render halaman di belakangnya ----
+    // Overlay teater tidak benar-benar opak bagi browser (latarnya gradien), jadi dunia museum,
+    // kanvas ambient, dan elemen dekor di belakangnya tetap digambar tiap frame dan membuat
+    // video "her" serta bunga lag. Kelas theater-open menyembunyikannya (aturan CSS ada di museum-core.css).
+    const theaterOverlay = document.getElementById('asciiTheaterOverlay');
+    if (theaterOverlay) {
+        const syncTheater = () => body.classList.toggle('theater-open', theaterOverlay.classList.contains('active'));
+        new MutationObserver(syncTheater).observe(theaterOverlay, { attributes: true, attributeFilter: ['class'] });
+        syncTheater();
+    }
 })();

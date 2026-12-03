@@ -33,6 +33,21 @@ const CONFIG = {
 
   // Kecepatan ganti efek font saat "her" (milidetik)
   EFFECT_SWITCH_MS: 200,
+
+  // ---- Adegan bunga setelah video selesai ----
+  BOUQUET_URL: "buket.html",
+  // Transisi video "her" -> bunga:
+  //  1) tampilan ASCII memudar ke hitam (BOUQUET_FADE_OUT_MS),
+  //  2) ASCII & video dibongkar dari memori, layar hitam sebentar (BOUQUET_BLACK_HOLD_MS)
+  //     sambil halaman bunga dimuat dan lagunya disiapkan,
+  //  3) bunga memudar masuk (durasi di style_3.css, .buket-frame).
+  BOUQUET_FADE_OUT_MS: 1800,
+  BOUQUET_BLACK_HOLD_MS: 1500,
+  // Batas tunggu maksimal bunga siap (milidetik); lewat dari ini bunga tetap ditampilkan
+  BOUQUET_MAX_WAIT_MS: 9000,
+  // Setelah teks akhir bunga muncul, otomatis lanjut ke finale setelah N detik.
+  // 0 = tidak otomatis (tunggu tombol "Selesai & Lanjut" ditekan)
+  BOUQUET_AUTO_FINISH_SEC: 0,
 };
 
 /**
@@ -109,6 +124,123 @@ const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const outputEl = document.getElementById("ascii-output");
 const videoEl = document.getElementById("bg-video");
 const audioEl = document.getElementById("bg-audio");
+const bouquetFrame = document.getElementById("buket-frame");
+const VIDEO_SRC = videoEl.getAttribute("src");
+
+// ============================================================================
+// ADEGAN BUNGA (buket.html) — tampil setelah video "her" selesai
+// ============================================================================
+let bouquetReady = false;
+let bouquetShown = false;
+let bouquetPendingStart = false;
+let bouquetTimers = [];
+
+function postToBouquet(msg) {
+  try {
+    bouquetFrame.contentWindow.postMessage(msg, "*");
+  } catch (e) {}
+}
+
+function isBouquetBlank() {
+  const cur = bouquetFrame.getAttribute("src");
+  return !cur || cur === "about:blank";
+}
+
+// Bunga baru dimuat SETELAH ASCII dibongkar, supaya tidak berebut CPU dengan video "her"
+function ensureBouquetLoaded() {
+  if (bouquetFrame && isBouquetBlank()) {
+    bouquetReady = false;
+    bouquetFrame.src = CONFIG.BOUQUET_URL;
+  }
+}
+
+function startBouquet() {
+  if (bouquetReady) {
+    postToBouquet({ type: "START_BUKET", muted: audioEl.muted });
+  } else {
+    bouquetPendingStart = true;
+  }
+}
+
+// Bebaskan memori: ribuan <span> ASCII dan decoder video tidak dipakai lagi
+function teardownAscii() {
+  outputEl.textContent = "";
+  try {
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.load();
+  } catch (e) {}
+}
+
+function revealBouquet() {
+  bouquetFrame.classList.add("is-active");
+  bouquetFrame.setAttribute("aria-hidden", "false");
+  startBouquet();
+}
+
+function waitBouquetThenReveal() {
+  const t0 = performance.now();
+  const holdUntil = t0 + CONFIG.BOUQUET_BLACK_HOLD_MS;
+  const giveUpAt = t0 + CONFIG.BOUQUET_MAX_WAIT_MS;
+  const check = () => {
+    const now = performance.now();
+    if (now >= holdUntil && (bouquetReady || now >= giveUpAt)) {
+      revealBouquet();
+      return;
+    }
+    bouquetTimers.push(setTimeout(check, 100));
+  };
+  check();
+}
+
+function showBouquet() {
+  if (!bouquetFrame || bouquetShown) return;
+  bouquetShown = true;
+  document.body.classList.add("her-ended"); // ASCII memudar ke hitam
+  bouquetTimers.push(
+    setTimeout(() => {
+      teardownAscii();
+      ensureBouquetLoaded();
+      waitBouquetThenReveal();
+    }, CONFIG.BOUQUET_FADE_OUT_MS)
+  );
+}
+
+function resetBouquet() {
+  bouquetTimers.forEach(clearTimeout);
+  bouquetTimers = [];
+  bouquetShown = false;
+  bouquetPendingStart = false;
+  bouquetReady = false;
+  document.body.classList.remove("her-ended");
+  if (!bouquetFrame) return;
+  bouquetFrame.classList.remove("is-active");
+  bouquetFrame.setAttribute("aria-hidden", "true");
+  // bongkar halaman bunga (musik ikut berhenti, memori bebas)
+  if (!isBouquetBlank()) bouquetFrame.setAttribute("src", "about:blank");
+}
+
+function handleBouquetMessage(data) {
+  if (data.type === "BUKET_READY") {
+    bouquetReady = true;
+    postToBouquet({ type: "SET_MUTE_BUKET", muted: audioEl.muted });
+    if (bouquetPendingStart) {
+      bouquetPendingStart = false;
+      startBouquet();
+    }
+  } else if (data.type === "BUKET_RESTING") {
+    const wait = Number(CONFIG.BOUQUET_AUTO_FINISH_SEC) || 0;
+    if (wait > 0) {
+      bouquetTimers.push(
+        setTimeout(() => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "ASCII_SHOW_FINISHED" }, "*");
+          }
+        }, wait * 1000)
+      );
+    }
+  }
+}
 
 function getDropTime(cues) {
   const dropCue = cues.find((c) => c[2] === "her_drop");
@@ -616,11 +748,7 @@ function updateLoop(timestamp) {
 
     if (!hasNotifiedFinish) {
       hasNotifiedFinish = true;
-      setTimeout(() => {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "ASCII_SHOW_FINISHED" }, "*");
-        }
-      }, 1500);
+      showBouquet(); // lanjut ke adegan bunga (bukan langsung ke finale)
     }
   }
 
@@ -698,6 +826,11 @@ function startAsciiExperience() {
   setupAudioAnalyser();
 
   hasNotifiedFinish = false;
+  resetBouquet();
+  if (VIDEO_SRC && !videoEl.getAttribute("src")) {
+    videoEl.setAttribute("src", VIDEO_SRC);
+    videoEl.load();
+  }
   videoEl.pause();
   videoEl.currentTime = 0;
 
@@ -724,6 +857,7 @@ function startAsciiExperience() {
 
 function stopAsciiExperience() {
   isRunning = false;
+  resetBouquet();
   try {
     audioEl.pause();
     videoEl.pause();
@@ -735,12 +869,17 @@ window.stopAsciiExperience = stopAsciiExperience;
 
 window.addEventListener("message", (event) => {
   const data = event.data || {};
+  if (bouquetFrame && event.source === bouquetFrame.contentWindow) {
+    handleBouquetMessage(data);
+    return;
+  }
   if (data.type === "START_ASCII_SHOW") {
     startAsciiExperience();
   } else if (data.type === "STOP_ASCII_SHOW") {
     stopAsciiExperience();
   } else if (data.type === "TOGGLE_MUTE_ASCII") {
     audioEl.muted = !audioEl.muted;
+    postToBouquet({ type: "SET_MUTE_BUKET", muted: audioEl.muted });
   }
 });
 

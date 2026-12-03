@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Reset & Base Stage
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #07030d;
+  color: #fce7f3;
+  font-family: "Georgia", "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 102%, rgba(44, 15, 58, 0.72) 0%, rgba(18, 7, 30, 0.35) 45%, transparent 78%),
+    radial-gradient(ellipse 75% 65% at 50% 24%, rgba(28, 12, 46, 0.55) 0%, rgba(10, 5, 20, 0.85) 62%, #05020a 100%),
+    linear-gradient(180deg, #05020a 0%, #0b0516 58%, #150822 100%);
+}
+
+.horizon-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 22% at 50% 98%, rgba(236, 72, 153, 0.08) 0%, transparent 75%);
+}
+
+.ground-vignette {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9dvh;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 2, 8, 0.62) 65%, rgba(3, 1, 6, 0.94) 100%);
+}
+
+/* ==========================================================================
+   3-Layer Canvas Stack & Zero-Cost Static Blur Cross-Fade
+   ========================================================================== */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  pointer-events: none;
+}
+
+#flower-sharp {
+  z-index: 1;
+  opacity: 1;
+  will-change: opacity;
+  transition: opacity 1.8s ease;
+}
+
+#flower-sharp.is-faded {
+  opacity: 0;
+}
+
+#flower-blurred {
+  z-index: 2;
+  opacity: 0;
+  /* blur + gelap sekarang dibakar sekali ke canvas lewat JS (copySharpToBlurredOnce), bukan filter CSS, supaya tidak dihitung ulang tiap frame */
+  transform-origin: 50% 92%;
+  will-change: opacity, transform;
+  transition: opacity 1.8s ease;
+}
+
+#flower-blurred.is-visible {
+  opacity: 1;
+}
+
+#flower-blurred.is-breathing {
+  animation: bouquetBreathe 7.5s ease-in-out infinite;
+}
+
+@keyframes bouquetBreathe {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.024) translate3d(0, -0.5%, 0);
+  }
+}
+
+.no-transition {
+  transition: none !important;
+}
+
+#fx-canvas {
+  z-index: 4;
+}
+
+/* ==========================================================================
+   Discreet Glassmorphic HUD Controls (Mute + Replay)
+   ========================================================================== */
+.hud-controls {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 38px;
+  min-width: 38px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(249, 168, 212, 0.22);
+  background: rgba(16, 7, 28, 0.62);
+  color: rgba(252, 231, 243, 0.85);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.7s ease, transform 0.35s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.hud-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.hud-btn:hover {
+  border-color: rgba(249, 168, 212, 0.54);
+  background: rgba(236, 72, 153, 0.16);
+  color: #ffffff;
+}
+
+.hud-btn-replay {
+  padding: 0 1.05rem;
+}
+
+#mute-btn .icon-sound-off {
+  display: none;
+}
+
+#mute-btn.is-muted .icon-sound-on {
+  display: none;
+}
+
+#mute-btn.is-muted .icon-sound-off {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .hud-btn {
+    height: 36px;
+    min-width: 36px;
+    font-size: 0.76rem;
+  }
+}
+
+/* ==========================================================================
+   Mode tertanam (dibuka di dalam index_3.html setelah video "her")
+   Tombol audio memakai tombol milik teater, jadi tombol mute lokal disembunyikan
+   dan Replay dipindah ke bawah agar tidak menumpuk dengan tombol teater.
+   ========================================================================== */
+.is-embedded .hud-controls {
+  top: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.is-embedded #mute-btn {
+  display: none;
+}

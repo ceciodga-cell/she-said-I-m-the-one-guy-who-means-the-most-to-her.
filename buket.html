@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Isell — Typographic Bloom</title>
+  <link rel="stylesheet" href="buket.css" />
+</head>
+<body>
+  <main class="stage" aria-label="Interactive typographic floral animation">
+    <div class="horizon-glow" aria-hidden="true"></div>
+
+    <canvas id="flower-sharp" class="stage-canvas"></canvas>
+    <canvas id="flower-blurred" class="stage-canvas"></canvas>
+
+    <div class="ground-vignette" aria-hidden="true"></div>
+
+    <canvas id="fx-canvas" class="stage-canvas"></canvas>
+
+
+    <div class="hud-controls">
+      <button id="mute-btn" class="hud-btn" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute / Unmute">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <button id="replay-btn" class="hud-btn hud-btn-replay" type="button" aria-label="Replay animation">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span>Replay</span>
+      </button>
+    </div>
+  </main>
+
+  <script src="buket.js"></script>
+</body>
+</html>

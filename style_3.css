@@ -63,3 +63,33 @@ body {
 #render-canvas {
   display: none;
 }
+
+/* Adegan bunga setelah video "her" */
+.buket-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #07030d;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1.6s ease, visibility 0s linear 1.6s;
+}
+
+.buket-frame.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 1.6s ease, visibility 0s linear 0s;
+}
+
+
+/* Transisi: tampilan ASCII memudar ke hitam sebelum adegan bunga */
+body.her-ended #stage,
+body.her-ended .scanlines {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
