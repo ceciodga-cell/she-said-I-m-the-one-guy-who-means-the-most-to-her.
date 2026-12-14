@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEMORY MACHINE — Your Chat. Your Habits. Your Story.</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="text_wa.css">
+</head>
+<body class="mm-body">
+  <div id="mmApp" class="mm-app">
+    <!-- Top Header / Brand Shell -->
+    <header class="mm-header">
+      <div class="mm-brand">
+        <div class="mm-logo" aria-hidden="true">MM</div>
+        <div class="mm-brand-text">
+          <h1 class="mm-title">MEMORY MACHINE</h1>
+          <p class="mm-tagline">Your Chat. Your Habits. Your Story.</p>
+        </div>
+      </div>
+
+      <div class="mm-header-actions">
+        <button type="button" id="mmBackToToyBoxBtn" class="mm-btn mm-btn-ghost" hidden title="Kembali ke Kotak Mainan">
+          &#8592; Kotak Mainan
+        </button>
+        <label for="mmFileInput" class="mm-btn mm-btn-primary" id="mmUploadBtnLabel">
+          Unggah TXT
+        </label>
+        <input type="file" id="mmFileInput" accept=".txt,text/plain" class="mm-sr-only">
+        <button type="button" id="mmPerfToggle" class="mm-btn mm-btn-ghost" title="Kurangi animasi untuk perangkat spesifikasi rendah">
+          Mode Hemat: Mati
+        </button>
+        <button type="button" id="mmClearSessionBtn" class="mm-btn mm-btn-danger" hidden>
+          Hapus Sesi
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary 5-Area Navigation -->
+    <nav class="mm-nav" aria-label="Navigasi Utama Memory Machine">
+      <button type="button" class="mm-nav-btn is-active" data-tab="chat">
+        Chat Room
+      </button>
+      <button type="button" class="mm-nav-btn" data-tab="wrapped">
+        Memory Wrapped
+      </button>
+      <button type="button" class="mm-nav-btn" data-tab="adventure">
+        Memory Adventure
+      </button>
+      <button type="button" class="mm-nav-btn" data-tab="detective">
+        Chat Detective
+      </button>
+      <button type="button" class="mm-nav-btn" data-tab="collection">
+        Collection Room
+      </button>
+    </nav>
+
+    <!-- Global Status / Error Banner -->
+    <div id="mmAlertBanner" class="mm-alert" role="alert" hidden></div>
+
+    <!-- Parsing Progress Overlay Bar -->
+    <section id="mmProgressPanel" class="mm-progress-panel" hidden aria-live="polite">
+      <div class="mm-progress-head">
+        <span id="mmProgressText">Memproses arsip WhatsApp...</span>
+        <span id="mmProgressPercent">0%</span>
+      </div>
+      <div class="mm-progress-track">
+        <div id="mmProgressFill" class="mm-progress-fill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- M.I.M.I. Companion Dock (Ringkas di Chat Room, Aktif di Area Lain) -->
+    <section id="mmMimiDock" class="mm-mimi-dock" hidden aria-live="polite"></section>
+
+    <!-- Main Workspace -->
+    <main class="mm-main">
+      <!-- Empty / Upload Screen (Visible when no archive loaded) -->
+      <section id="mmEmptyState" class="mm-upload-stage">
+        <div id="mmDropZone" class="mm-dropzone" tabindex="0" role="button" aria-label="Pilih atau seret file ekspor WhatsApp TXT ke sini">
+          <div class="mm-dropzone-badge">100% Lokal di Browser</div>
+          <h2 class="mm-dropzone-title">Masukkan Arsip Chat WhatsApp (.txt)</h2>
+          <p class="mm-dropzone-desc">
+            Seret dan jatuhkan file ekspor chat WhatsApp ke kotak ini, atau klik tombol <strong>Unggah TXT</strong> di bawah.
+          </p>
+          <div class="mm-dropzone-cta">
+            <span class="mm-btn mm-btn-primary">Pilih File .txt</span>
+          </div>
+          <div class="mm-feature-pills" aria-label="Area pengalaman Memory Machine">
+            <span class="mm-feature-pill">Chat Room</span>
+            <span class="mm-feature-pill">Memory Wrapped</span>
+            <span class="mm-feature-pill">Memory Adventure</span>
+            <span class="mm-feature-pill">Chat Detective</span>
+            <span class="mm-feature-pill">Collection Room</span>
+            <span class="mm-feature-pill">M.I.M.I. Companion</span>
+          </div>
+          <ul class="mm-privacy-list">
+            <li>Arsip diproses sepenuhnya di perangkatmu, tidak pernah dikirim ke server.</li>
+            <li>Mendukung format ekspor Android (12/24 jam), iOS, pesan multi-baris, dan file besar.</li>
+            <li>Tersedia tombol <strong>Hapus Sesi</strong> untuk membersihkan data dari memori kapan saja.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- TAB 1: CHAT ROOM (Pengalaman Utama WhatsApp) -->
+      <section id="tab-chat" class="mm-tab-panel is-active" hidden>
+        <!-- Archive Summary Strip -->
+        <div class="mm-archive-strip" id="mmArchiveStrip">
+          <div class="mm-archive-meta">
+            <strong id="mmMetaFileName">-</strong>
+            <span id="mmMetaSummary">0 pesan</span>
+          </div>
+          <button type="button" id="mmWarningsToggle" class="mm-chip mm-chip-warn" hidden>
+            0 catatan parser
+          </button>
+        </div>
+
+        <!-- Collapsible Parser Warnings -->
+        <div id="mmWarningsBox" class="mm-warnings-box" hidden>
+          <div class="mm-warnings-title">Catatan Pembacaan File (Baris Tidak Standar)</div>
+          <ul id="mmWarningsList" class="mm-warnings-list"></ul>
+        </div>
+
+        <!-- WhatsApp Isolated Container -->
+        <div id="waRoom" class="wa-room">
+          <!-- WhatsApp Chat Header & Controls -->
+          <div class="wa-toolbar">
+            <div class="wa-toolbar-row">
+              <div class="wa-control-group">
+                <label for="waSelfSelect" class="wa-label">Saya (Kanan):</label>
+                <select id="waSelfSelect" class="wa-select"></select>
+              </div>
+
+              <label class="wa-checkbox-label">
+                <input type="checkbox" id="waShowSenderToggle" checked>
+                <span>Tampilkan nama</span>
+              </label>
+
+              <button type="button" id="waThemeToggle" class="wa-btn">
+                Tema: Terang
+              </button>
+            </div>
+
+            <div class="wa-toolbar-row wa-search-row">
+              <div class="wa-search-box">
+                <input type="search" id="waSearchInput" class="wa-search-input" placeholder="Cari kata atau pengirim di seluruh arsip..." autocomplete="off">
+                <button type="button" id="waSearchClearBtn" class="wa-search-clear" title="Bersihkan pencarian" hidden>×</button>
+              </div>
+              <div class="wa-search-nav" id="waSearchNav" hidden>
+                <span id="waSearchCounter" class="wa-search-counter">0 / 0</span>
+                <button type="button" id="waSearchPrev" class="wa-btn wa-btn-sm" title="Hasil sebelumnya">▲</button>
+                <button type="button" id="waSearchNext" class="wa-btn wa-btn-sm" title="Hasil berikutnya">▼</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Windowed Pagination Bar (Top) -->
+          <div class="wa-pager" id="waPagerTop">
+            <button type="button" id="waJumpStartBtn" class="wa-pager-btn">Ke Awal</button>
+            <button type="button" id="waLoadPrevBtn" class="wa-pager-btn">Muat 300 Sebelumnya</button>
+            <span id="waWindowInfo" class="wa-window-info">Menampilkan 0 - 0</span>
+            <button type="button" id="waJumpEndBtn" class="wa-pager-btn">Ke Akhir</button>
+          </div>
+
+          <!-- Chat Canvas -->
+          <div id="waMessagesCanvas" class="wa-canvas" aria-live="off"></div>
+
+          <!-- Windowed Pagination Bar (Bottom) -->
+          <div class="wa-pager" id="waPagerBottom">
+            <button type="button" id="waLoadNextBtn" class="wa-pager-btn wa-pager-btn-accent">
+              Muat 300 Pesan Berikutnya
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEMORY WRAPPED -->
+      <section id="tab-wrapped" class="mm-tab-panel" hidden>
+        <div class="mm-phase-card">
+          <span class="mm-phase-tag">Memory Wrapped</span>
+          <h2>Rekap Cerita Arsip</h2>
+          <p id="mmWrappedStatus">
+            Unggah arsip .txt WhatsApp terlebih dahulu untuk membuka presentasi statistik dinamis Memory Wrapped.
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 3: MEMORY ADVENTURE -->
+      <section id="tab-adventure" class="mm-tab-panel" hidden>
+        <div class="mm-phase-card">
+          <span class="mm-phase-tag">Memory Adventure</span>
+          <h2>4 Zona Eksplorasi Arsip</h2>
+          <p id="mmAdventureStatus">
+            Unggah arsip .txt WhatsApp terlebih dahulu untuk menjelajahi The Beginning, The Funny Corner, Midnight Zone, dan The Little Details.
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 4: CHAT DETECTIVE -->
+      <section id="tab-detective" class="mm-tab-panel" hidden>
+        <div class="mm-phase-card">
+          <span class="mm-phase-tag">Chat Detective</span>
+          <h2>Kuis Berbasis Bukti Arsip</h2>
+          <p id="mmDetectiveStatus">
+            Unggah arsip .txt WhatsApp terlebih dahulu untuk memulai kuis interaktif Chat Detective.
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 5: COLLECTION ROOM -->
+      <section id="tab-collection" class="mm-tab-panel" hidden>
+        <div class="mm-phase-card">
+          <span class="mm-phase-tag">Collection Room</span>
+          <h2>Lemari Collectible Dinamis</h2>
+          <p id="mmCollectionStatus">
+            Unggah arsip .txt WhatsApp terlebih dahulu untuk membuka Memory Envelope, Memory Cassette, Detective Badge, dan Memory Ticket.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Urutan pemuatan wajib sesuai arsitektur Opsi B -->
+  <script defer src="text_wa_engine.js"></script>
+  <script defer src="text_wa_modules.js"></script>
+  <script defer src="text_wa.js"></script>
+</body>
+</html>

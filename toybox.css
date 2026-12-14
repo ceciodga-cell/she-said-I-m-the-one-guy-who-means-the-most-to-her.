@@ -67,7 +67,7 @@ body.theme-toybox .emoji-bg {
 .cardboard-stage {
     position: relative;
     width: 100%;
-    max-width: 520px;
+    max-width: 580px;
     height: 330px;
     margin-top: 14px;
     perspective: 1000px;
@@ -182,18 +182,18 @@ body.theme-toybox .emoji-bg {
 }
 
 /* ==================================================
-   4 ITEM MAINAN TENGGELAM SETENGAH BADAN DI BULIR
+   5 ITEM MAINAN TENGGELAM SETENGAH BADAN DI BULIR
    ================================================== */
 .toy-items-row {
     position: absolute;
-    left: 3%;
-    right: 3%;
+    left: 2.5%;
+    right: 2.5%;
     bottom: 24px;
     height: 175px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     align-items: end;
-    gap: 4px;
+    gap: 2px;
     z-index: 8;
 }
 
@@ -639,13 +639,23 @@ body.theme-toybox .emoji-bg {
         height: 225px;
     }
     .toy-figure {
-        width: 74px;
-        height: 102px;
-        transform: translateY(28px) scale(0.94);
+        width: 58px;
+        height: 86px;
+        transform: translateY(24px) scale(0.94);
     }
     .toy-slot:hover .toy-figure,
     .toy-slot.is-peeking .toy-figure {
         transform: translateY(0px) scale(1.04);
+    }
+    .toy-slot:last-child .toy-tooltip {
+        left: auto;
+        right: 0;
+        transform: translate(0, 6px);
+    }
+    .toy-slot:last-child:hover .toy-tooltip,
+    .toy-slot:last-child:focus-visible .toy-tooltip,
+    .toy-slot:last-child.is-peeking .toy-tooltip {
+        transform: translate(0, 0);
     }
     .box-front-wall {
         height: 92px;

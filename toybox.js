@@ -28,7 +28,7 @@ const ToyBoxEngine = (() => {
     ];
 
     // ==================================================
-    // ILUSTRASI SVG KUSTOM (TEDDY, KUCING PUTIH, ALBUM, DVD)
+    // ILUSTRASI SVG KUSTOM (TEDDY, KUCING PUTIH, ALBUM, DVD, KACA PEMBESAR)
     // ==================================================
     function getTeddySvg() {
         return `
@@ -158,6 +158,41 @@ const ToyBoxEngine = (() => {
         </svg>`;
     }
 
+    function getMagnifierSvg() {
+        return `
+        <svg viewBox="0 0 120 150" width="100%" height="100%" aria-hidden="true">
+            <defs>
+                <linearGradient id="magLensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f5f3ff" stop-opacity="0.95"/>
+                    <stop offset="55%" stop-color="#fbcfe8" stop-opacity="0.82"/>
+                    <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="magHandleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6b3e26"/>
+                    <stop offset="50%" stop-color="#9c6644"/>
+                    <stop offset="100%" stop-color="#582f0e"/>
+                </linearGradient>
+            </defs>
+            <!-- Gagang Kaca Pembesar -->
+            <g transform="rotate(34 62 72)">
+                <rect x="54" y="88" width="14" height="52" rx="7" fill="url(#magHandleGrad)" stroke="#3e1f0d" stroke-width="2.2"/>
+                <rect x="53" y="83" width="16" height="10" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
+            </g>
+            <!-- Bingkai Emas Kaca Pembesar -->
+            <circle cx="56" cy="54" r="35" fill="#fbbf24" stroke="#92400e" stroke-width="2.8"/>
+            <!-- Lensa Kaca Pastel -->
+            <circle cx="56" cy="54" r="27" fill="url(#magLensGrad)" stroke="#7c3aed" stroke-width="1.8"/>
+            <!-- Ikon Gelembung Chat Mini di Dalam Lensa -->
+            <rect x="41" y="42" width="28" height="19" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+            <polygon points="47,60 44,67 53,61" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="49" cy="51.5" r="2" fill="#ec4899"/>
+            <circle cx="55" cy="51.5" r="2" fill="#8b5cf6"/>
+            <circle cx="61" cy="51.5" r="2" fill="#ec4899"/>
+            <!-- Kilau Kaca -->
+            <path d="M36 42 Q43 32 56 32" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        </svg>`;
+    }
+
     // ==================================================
     // GENERATOR BULIR WARNA-WARNI (PACKING PEANUTS)
     // ==================================================
@@ -234,16 +269,18 @@ const ToyBoxEngine = (() => {
         setScene("sceneToyBox");
         populatePackingPeanuts();
 
-        // Render SVG pada ke-4 slot mainan
+        // Render SVG pada ke-5 slot mainan
         const figTeddy = document.getElementById("toyFigTeddy");
         const figCat = document.getElementById("toyFigCat");
         const figAlbum = document.getElementById("toyFigAlbum");
         const figDvd = document.getElementById("toyFigDvd");
+        const figMagnifier = document.getElementById("toyFigMagnifier");
 
         if (figTeddy) figTeddy.innerHTML = getTeddySvg();
         if (figCat) figCat.innerHTML = getWhiteCatSvg();
         if (figAlbum) figAlbum.innerHTML = getVintageAlbumSvg();
         if (figDvd) figDvd.innerHTML = getRetroDvdSvg();
+        if (figMagnifier) figMagnifier.innerHTML = getMagnifierSvg();
 
         document.querySelectorAll(".toy-slot").forEach(slot => {
             slot.classList.remove("is-activated", "is-peeking");
@@ -439,6 +476,13 @@ const ToyBoxEngine = (() => {
                 triggerPeanutRustle();
             });
 
+            slot.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    slot.click();
+                }
+            });
+
             // Dukungan layar sentuh HP: sentuhan pertama mengangkat mainan dari bulir, sentuhan kedua menjalankan aksi
             slot.addEventListener("touchstart", (e) => {
                 if (!slot.classList.contains("is-peeking")) {
@@ -464,6 +508,9 @@ const ToyBoxEngine = (() => {
                     playVintageAlbumSequence();
                 } else if (actionType === "dvd") {
                     playRetroDvdSequence();
+                } else if (actionType === "magnifier") {
+                    if (typeof SysSFX !== "undefined") SysSFX.surpriseSparkle();
+                    window.location.href = "text_wa.html?from=toybox";
                 }
             });
         });
